@@ -36,7 +36,7 @@ export default function PageBanner({
       <div className="container-custom relative w-full py-9 sm:py-11 lg:py-0">
         <div className={hasRightSlot ? 'grid lg:grid-cols-12 gap-8 lg:gap-10 items-center' : 'max-w-3xl'}>
           {/* Left Content */}
-          <div className={hasRightSlot ? 'lg:col-span-7' : ''}>
+          <div className={`${hasRightSlot ? 'lg:col-span-7' : ''} motion-reveal-left`}>
             {breadcrumb.length > 0 && (
               <nav aria-label="Breadcrumb" className="flex items-center flex-wrap gap-1.5 text-xs text-slate-500 mb-3">
                 <Link to="/" className="hover:text-progix-purple transition-colors">
@@ -78,7 +78,7 @@ export default function PageBanner({
 
           {/* Right Panel: Floating Illustration, Framed Photo, or Custom Slot */}
           {hasRightSlot && (
-            <div className="lg:col-span-5 flex items-center justify-center lg:justify-end">
+            <div className="lg:col-span-5 flex items-center justify-center lg:justify-end motion-reveal-right">
               {children ? (
                 children
               ) : illustration ? (

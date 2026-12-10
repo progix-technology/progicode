@@ -312,6 +312,26 @@ export default function Home() {
   const coursesScrollRef = useRef(null);
 
   useEffect(() => {
+    const sections = document.querySelectorAll('.home-page section');
+    if (!sections.length) return undefined;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in-view');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -8% 0px' }
+    );
+
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
     if (isBannerPaused || bannerSlides.length < 2) return undefined;
     const timer = setInterval(() => {
       setActiveSlide((prev) => (prev + 1) % bannerSlides.length);
@@ -380,7 +400,7 @@ export default function Home() {
   );
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="home-page min-h-screen bg-white">
       {/* HERO BANNER - Full-Bleed Swipeable Institute Collage Banner (Fixed Uniform Height) */}
       <section
         className="relative w-full overflow-hidden bg-white select-none"
@@ -437,7 +457,7 @@ export default function Home() {
               {/* Main Content Grid */}
               <div className="relative z-20 w-full px-5 sm:px-10 lg:px-14 py-12 lg:py-10 grid lg:grid-cols-12 gap-8 items-center">
                 {/* Left Typography Column */}
-                <div className="lg:col-span-6 xl:col-span-6 sm:pl-6 lg:pl-10">
+                <div className="lg:col-span-6 xl:col-span-6 sm:pl-6 lg:pl-10 motion-reveal-left">
                   <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.14em] text-slate-700 mb-3">
                     {slide.eyebrow}
                   </p>
@@ -481,7 +501,7 @@ export default function Home() {
                 </div>
 
                 {/* Center-Right Cascading White-Framed Collage Photos (Unique 3 Photos per Slide) */}
-                <div className="lg:col-span-6 xl:col-span-6 flex flex-col items-center lg:items-start lg:pl-4">
+                <div className="lg:col-span-6 xl:col-span-6 flex flex-col items-center lg:items-start lg:pl-4 motion-reveal-right">
                   <div className="relative w-full max-w-[475px] lg:max-w-[530px] grid grid-cols-1 gap-3 sm:block sm:h-[455px]">
                     {/* Top Framed Photo */}
                     <div className="sm:absolute sm:top-0 sm:left-0 sm:w-[282px] bg-white p-1.5 shadow-xl border border-slate-200/80 transform sm:-rotate-1 z-30">
@@ -661,22 +681,6 @@ export default function Home() {
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => scrollCourses('left')}
-                className="w-9 h-9 rounded-lg border border-slate-300 bg-white text-slate-700 hover:border-progix-purple hover:text-progix-purple flex items-center justify-center transition-colors cursor-pointer"
-                aria-label="Scroll courses left"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollCourses('right')}
-                className="w-9 h-9 rounded-lg border border-slate-300 bg-white text-slate-700 hover:border-progix-purple hover:text-progix-purple flex items-center justify-center transition-colors cursor-pointer"
-                aria-label="Scroll courses right"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
               <Button variant="outline" size="sm" asChild className="ml-1">
                 <Link to="/training/courses">
                   View All <ChevronRight className="w-4 h-4" />
@@ -715,10 +719,27 @@ export default function Home() {
           </div>
 
           {/* Single-Line Horizontal Scroller with Notched Cards */}
-          <div
-            ref={coursesScrollRef}
-            className="flex gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3 no-scrollbar"
-          >
+          <div className="relative px-12 sm:px-14">
+            <button
+              type="button"
+              onClick={() => scrollCourses('left')}
+              className="course-carousel-control left-0"
+              aria-label="Scroll courses left"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollCourses('right')}
+              className="course-carousel-control right-0"
+              aria-label="Scroll courses right"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
+            <div
+              ref={coursesScrollRef}
+              className="course-carousel-track flex gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3 no-scrollbar"
+            >
             {filteredCourses.map((course) => (
               <NotchedProjectCard
                 key={course.slug}
@@ -735,6 +756,7 @@ export default function Home() {
                 className="w-full sm:w-[calc((100%-24px)/2)] lg:w-[calc((100%-48px)/3)] shrink-0 snap-start"
               />
             ))}
+            </div>
           </div>
         </div>
       </section>
@@ -771,7 +793,7 @@ export default function Home() {
                     <th className="py-3.5 px-5 text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 text-sm">
+                <tbody className="home-stagger-list divide-y divide-slate-200 text-sm">
                   {upcomingBatches.map((batch) => (
                     <tr key={batch.id} className="hover:bg-slate-50/70 transition-colors">
                       <td className="py-4 px-5">
@@ -843,7 +865,7 @@ export default function Home() {
                   <div className="h-px bg-slate-200 flex-1" />
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="home-card-stagger grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-4">
                   {group.items.map((tech) => (
                     <div
                       key={tech.name}
@@ -901,7 +923,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="home-program-stagger grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {careerGrowthPrograms.map((prog) => {
               const Icon = prog.icon;
               return (
@@ -971,7 +993,7 @@ export default function Home() {
       <section className="section-padding bg-slate-50 border-y border-slate-200">
         <div className="container-custom">
           <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            <div className="lg:col-span-6">
+            <div className="lg:col-span-6 why-learn-photo">
               <div className="rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-md">
                 <img
                   src={learnSectionImg}
@@ -987,7 +1009,7 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="lg:col-span-6">
+            <div className="lg:col-span-6 why-learn-copy">
               <p className="text-xs font-semibold uppercase tracking-[0.12em] text-progix-purple mb-2">
                 Why ProgiCode
               </p>

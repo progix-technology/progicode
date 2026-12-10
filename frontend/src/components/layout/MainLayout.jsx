@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { Phone, ArrowUp, UserPlus } from 'lucide-react';
 import Header from './Header';
 import Footer from './Footer';
@@ -12,9 +12,12 @@ const WhatsAppIcon = (props) => (
   </svg>
 );
 
+const ENQUIRY_POPUP_SEEN_KEY = 'progicode_enquiry_popup_seen';
+
 export default function MainLayout() {
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [quickRegisterOpen, setQuickRegisterOpen] = useState(false);
+  const { pathname } = useLocation();
 
   useEffect(() => {
     const onScroll = () => setShowScrollTop(window.scrollY > 400);
@@ -22,8 +25,40 @@ export default function MainLayout() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Automatically open Student Enquiry Popup right after the splash screen lifts on website open
   useEffect(() => {
+    const sections = document.querySelectorAll('.page-content-motion section');
+    if (!sections.length || !('IntersectionObserver' in window)) {
+      sections.forEach((section) => section.classList.add('in-view'));
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in-view');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.10, rootMargin: '0px 0px -8% 0px' }
+    );
+
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, [pathname]);
+
+  // Open the enquiry popup once per browser session, not on every refresh.
+  useEffect(() => {
+    if (pathname.startsWith('/admin')) return undefined;
+
+    try {
+      if (sessionStorage.getItem(ENQUIRY_POPUP_SEEN_KEY) === '1') return undefined;
+      sessionStorage.setItem(ENQUIRY_POPUP_SEEN_KEY, '1');
+    } catch {
+      // If storage is unavailable, the popup still works for this page load.
+    }
+
     const prefersReducedMotion =
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -32,14 +67,16 @@ export default function MainLayout() {
       setQuickRegisterOpen(true);
     }, delay);
     return () => clearTimeout(timer);
-  }, []);
+  }, [pathname]);
 
   return (
     <ToastProvider>
       <div className="min-h-screen flex flex-col bg-white">
         <Header />
         <main className="flex-1 pt-16 md:pt-[104px]">
-          <Outlet />
+          <div className="page-content-motion">
+            <Outlet />
+          </div>
         </main>
         <Footer />
 

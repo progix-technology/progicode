@@ -2,15 +2,18 @@ import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import progicodeLogo from '../../assets/progicode-logo.png';
 
+const SPLASH_SEEN_KEY = 'progicode_splash_seen';
+
 export default function SplashScreen() {
   const { pathname } = useLocation();
   const isAdminRoute = pathname.startsWith('/admin');
+  const hasSeenSplash = typeof window !== 'undefined' && sessionStorage.getItem(SPLASH_SEEN_KEY) === '1';
 
-  const [visible, setVisible] = useState(!isAdminRoute);
+  const [visible, setVisible] = useState(!isAdminRoute && !hasSeenSplash);
   const [exiting, setExiting] = useState(false);
 
   useEffect(() => {
-    if (isAdminRoute) {
+    if (isAdminRoute || sessionStorage.getItem(SPLASH_SEEN_KEY) === '1') {
       return undefined;
     }
 
@@ -29,6 +32,7 @@ export default function SplashScreen() {
 
     const unmountTimer = setTimeout(() => {
       setVisible(false);
+      sessionStorage.setItem(SPLASH_SEEN_KEY, '1');
       document.body.style.overflow = '';
     }, holdDuration + exitDuration);
 

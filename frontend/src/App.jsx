@@ -21,14 +21,6 @@ const Blogs = lazy(() => import('./pages/Blogs'));
 const Admin = lazy(() => import('./pages/Admin'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
-function RouteLoader() {
-  return (
-    <div className="min-h-[55vh] flex items-center justify-center">
-      <div className="w-7 h-7 rounded-full border-2 border-slate-200 border-t-[#1D4ED8] animate-spin" />
-    </div>
-  );
-}
-
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
 
@@ -56,7 +48,7 @@ export default function App() {
         <SeoHead />
         <SplashScreen />
         <ScrollToTop />
-        <Suspense fallback={<RouteLoader />}>
+        <Suspense fallback={null}>
           <Routes>
             {/* Dedicated Separate Admin Routes (Lazy-loaded only for Admins) */}
             <Route path="/admin" element={<Admin />} />
