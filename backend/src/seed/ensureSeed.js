@@ -25,7 +25,7 @@ import {
 } from './data/siteContent.js';
 
 export async function ensureDatabaseSeeded({ forceSync = false } = {}) {
-  await Lead.updateMany(
+  await Lead.collection.updateMany(
     { expiresAt: { $exists: false } },
     { $set: { expiresAt: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000) } }
   );
