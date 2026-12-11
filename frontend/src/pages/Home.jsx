@@ -540,6 +540,7 @@ export default function Home() {
           {bannerSlides.map((slide, idx) => (
             <div
               key={slide.id}
+              data-active={idx === activeSlide ? 'true' : 'false'}
               className="home-hero-slide relative w-full shrink-0 overflow-hidden bg-white min-h-[570px] sm:min-h-[590px] lg:h-[605px] flex items-stretch"
             >
               {/* Left-side faded grayscale watermark unique per slide */}

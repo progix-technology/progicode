@@ -254,6 +254,14 @@
     animation: revealRight 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
   }
 
+  /* Keep the active hero copy visible even when a slide is entered after the
+     initial page animation (important for the third auto-rotating slide). */
+  .home-hero-slide[data-active="true"] .home-hero-copy,
+  .home-hero-slide[data-active="true"] .home-hero-details {
+    opacity: 1;
+    transform: none;
+  }
+
   .motion-stagger > * {
     animation: fadeUp 0.55s ease-out both;
   }
