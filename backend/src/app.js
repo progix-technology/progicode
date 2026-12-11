@@ -32,12 +32,18 @@ const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:5173')
   .map((o) => o.trim().replace(/\/$/, ''))
   .filter(Boolean);
 
+// Vercel creates preview/project URLs such as
+// progicode-<deployment>-progix-technologys-projects.vercel.app. Keep the
+// production allow-list strict while allowing only this project's Vercel URLs.
+const isProgicodeVercelOrigin = (origin) =>
+  /^https:\/\/progicode(?:-[a-z0-9-]+-progix-technologys-projects)?\.vercel\.app$/i.test(origin);
+
 app.use(
   cors({
     origin: (origin, cb) => {
       if (!origin) return cb(null, true);
       const normalized = origin.replace(/\/$/, '');
-      if (allowedOrigins.includes(normalized)) return cb(null, true);
+      if (allowedOrigins.includes(normalized) || isProgicodeVercelOrigin(normalized)) return cb(null, true);
       return cb(new Error(`CORS blocked for origin: ${origin}`));
     },
     credentials: true,
