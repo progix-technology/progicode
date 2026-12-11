@@ -11,11 +11,12 @@ export default function PageBanner({
   illustration,
   imageAlt = '',
   children,
+  mobileImageFirst = false,
 }) {
   const hasRightSlot = Boolean(children || image || illustration);
 
   return (
-    <section className="page-banner relative w-full overflow-hidden bg-slate-50 border-b border-slate-200 lg:h-[385px] flex items-center">
+    <section className={`page-banner ${mobileImageFirst ? 'page-banner-mobile-image-first' : ''} relative w-full overflow-hidden bg-slate-50 border-b border-slate-200 lg:h-[385px] flex items-center`}>
       {/* Subtle architectural grid background */}
       <div
         aria-hidden="true"
@@ -34,11 +35,35 @@ export default function PageBanner({
       />
 
       <div className="container-custom relative w-full py-9 sm:py-11 lg:py-0">
+        {mobileImageFirst && (
+          <div className="page-banner-mobile-prelude lg:hidden mb-4">
+            {breadcrumb.length > 0 && (
+              <nav aria-label="Breadcrumb" className="flex items-center flex-wrap gap-1.5 text-xs text-slate-500 mb-3">
+                <Link to="/" className="hover:text-progix-purple transition-colors">Home</Link>
+                {breadcrumb.map((item, idx) => (
+                  <span key={idx} className="inline-flex items-center gap-1.5">
+                    <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                    {item.href ? (
+                      <Link to={item.href} className="hover:text-progix-purple transition-colors">{item.label}</Link>
+                    ) : (
+                      <span className="font-medium text-slate-800">{item.label}</span>
+                    )}
+                  </span>
+                ))}
+              </nav>
+            )}
+            {eyebrow && (
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-progix-purple">
+                {eyebrow}
+              </p>
+            )}
+          </div>
+        )}
         <div className={hasRightSlot ? 'grid lg:grid-cols-12 gap-8 lg:gap-10 items-center' : 'max-w-3xl'}>
           {/* Left Content */}
           <div className={`${hasRightSlot ? 'lg:col-span-7' : ''} motion-reveal-left`}>
             {breadcrumb.length > 0 && (
-              <nav aria-label="Breadcrumb" className="flex items-center flex-wrap gap-1.5 text-xs text-slate-500 mb-3">
+              <nav aria-label="Breadcrumb" className={`page-banner-breadcrumb flex items-center flex-wrap gap-1.5 text-xs text-slate-500 mb-3 ${mobileImageFirst ? 'hidden lg:flex' : ''}`}>
                 <Link to="/" className="hover:text-progix-purple transition-colors">
                   Home
                 </Link>
@@ -58,7 +83,7 @@ export default function PageBanner({
             )}
 
             {eyebrow && (
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-progix-purple mb-2.5">
+              <p className={`page-banner-eyebrow text-xs font-semibold uppercase tracking-[0.14em] text-progix-purple mb-2.5 ${mobileImageFirst ? 'hidden lg:block' : ''}`}>
                 {eyebrow}
               </p>
             )}

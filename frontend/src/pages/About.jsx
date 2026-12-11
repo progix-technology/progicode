@@ -58,6 +58,7 @@ export default function AboutTraining() {
         description="ProgiCode is our dedicated hands-on IT training and skill-development initiative in Gomti Nagar, Lucknow — operating as an official sub-part of PROGIX TECHNOLOGIES LLP to turn learners into production-ready engineers."
         breadcrumb={[{ label: 'About ProgiCode' }]}
         illustration={aboutBannerImg}
+        mobileImageFirst
         actions={
           <>
             <Button variant="primary" asChild>

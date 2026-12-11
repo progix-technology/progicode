@@ -52,6 +52,7 @@ export default function CourseDetails() {
         ]}
         image={course.thumbnail}
         imageAlt={`${course.title} classroom course`}
+        mobileImageFirst
         actions={
           <>
             <Button variant="primary" asChild>

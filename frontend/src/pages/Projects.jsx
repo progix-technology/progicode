@@ -40,6 +40,7 @@ export default function ProjectsPage() {
         description="Explore real web and mobile applications developed during classroom training and apprenticeship tracks at ProgiCode."
         breadcrumb={[{ label: 'Student Projects' }]}
         illustration={coursesBannerImg}
+        mobileImageFirst
         actions={
           <Button variant="primary" asChild>
             <Link to="/training/book-demo">Book Free Offline Demo</Link>

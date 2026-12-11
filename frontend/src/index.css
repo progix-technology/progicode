@@ -594,6 +594,28 @@
       max-width: 100%;
     }
 
+    /* Service detail banners show the visual first on phones, followed by the
+       breadcrumb, heading, description and actions. Desktop order is unchanged. */
+    .page-banner-mobile-image-first .container-custom > .grid {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .page-banner-mobile-image-first .container-custom > .grid > .motion-reveal-right {
+      order: -1;
+      width: 100%;
+    }
+
+    .page-banner-mobile-image-first .container-custom > .grid > .motion-reveal-right > div {
+      width: 100%;
+    }
+
+    .page-banner-mobile-image-first .container-custom > .grid > .motion-reveal-left {
+      order: 1;
+      width: 100%;
+    }
+
     .page-banner .flex-wrap > a,
     .page-banner .flex-wrap > button {
       width: 100%;

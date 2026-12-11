@@ -49,6 +49,7 @@ export default function ServiceDetailsPage() {
         ]}
         image={service.image}
         imageAlt={service.title}
+        mobileImageFirst
         actions={
           <>
             <Button variant="primary" size="lg" asChild>

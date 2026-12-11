@@ -35,6 +35,7 @@ export default function ContactPage() {
         description="Have questions about our IT courses, 3 & 6 months apprenticeship programs, or custom software & IT services? Reach out to our Gomti Nagar, Lucknow office."
         breadcrumb={[{ label: 'Contact Us' }]}
         illustration={contactBannerImg}
+        mobileImageFirst
         actions={
           <>
             <Button variant="primary" asChild>

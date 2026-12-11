@@ -25,6 +25,7 @@ export default function BookDemoPage() {
         description="Free demo classes and career counselling are provided strictly on an offline basis at our Gomti Nagar, Lucknow training center. Meet our trainers in person and experience a live coding session."
         breadcrumb={[{ label: 'Book Free Offline Demo' }]}
         illustration={trainingBannerImg}
+        mobileImageFirst
         stats={[
           { icon: MapPin, value: 'Offline Only', label: 'Gomti Nagar, Lucknow Center' },
           { icon: Clock, value: '10 AM – 6 PM', label: 'Mon – Sat Flexible Slots' },

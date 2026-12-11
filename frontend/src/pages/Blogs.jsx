@@ -504,6 +504,7 @@ export default function BlogsPage() {
         description="Practical engineering notes on Full-Stack Web, Mobile Apps, Python AI Agents, and building a real software career — written by our team in Gomti Nagar, Lucknow."
         breadcrumb={[{ label: 'Blogs' }]}
         illustration={blogBannerImg}
+        mobileImageFirst
         actions={
           <>
             <Button variant="primary" asChild>

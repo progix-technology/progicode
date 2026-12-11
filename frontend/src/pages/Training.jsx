@@ -50,6 +50,7 @@ export default function TrainingPage() {
         description="Explore our industry-focused IT training programs, transparent course fees, and durations designed to help students build practical skills inside our working Lucknow IT office."
         breadcrumb={[{ label: 'Training' }]}
         illustration={trainingBannerImg}
+        mobileImageFirst
         actions={
           <>
             <Button variant="primary" asChild>

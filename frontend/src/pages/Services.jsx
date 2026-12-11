@@ -49,6 +49,7 @@ export default function ServicesPage() {
         description="From high-converting Websites and Native Android Apps to Custom Billing/CRM/ERP Software, SEO, Digital Marketing, UI/UX Design, and Python AI Automations — our engineering team delivers reliable digital products built for scale."
         breadcrumb={[{ label: 'IT Services' }]}
         illustration={servicesBannerImg}
+        mobileImageFirst
         actions={
           <>
             <Button variant="primary" size="lg" asChild>

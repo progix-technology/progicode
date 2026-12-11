@@ -83,6 +83,7 @@ export default function CoursesPage() {
         description={`Choose from ${courses.length} job-oriented classroom training courses with structured syllabus, daily coding labs, live projects, and official certification.`}
         breadcrumb={[{ label: 'Courses' }]}
         illustration={coursesBannerImg}
+        mobileImageFirst
         actions={
           <>
             <Button variant="primary" asChild>
@@ -206,9 +207,9 @@ export default function CoursesPage() {
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {upcomingBatches.map(batch => (
+            {upcomingBatches.map((batch, index) => (
               <BatchCard
-                key={batch.id}
+                key={batch.id || batch._id || batch.slug || `batch-${index}`}
                 batch={batch}
                 onEnquire={() => navigate(`/training/courses/${batch.courseSlug}#enquiry`)}
                 onBookDemo={() => navigate('/training/book-demo')}

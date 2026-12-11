@@ -229,6 +229,7 @@ export default function TrainingProgramsPage() {
         description="Choose from 6 structured offline training programs designed for B.Tech, BCA, MCA, Diploma students, and graduates in Lucknow."
         breadcrumb={[{ label: 'Training Programs' }]}
         illustration={trainingBannerImg}
+        mobileImageFirst
         actions={
           <>
             <Button variant="primary" asChild>
