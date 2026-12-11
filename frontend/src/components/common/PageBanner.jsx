@@ -15,7 +15,7 @@ export default function PageBanner({
   const hasRightSlot = Boolean(children || image || illustration);
 
   return (
-    <section className="relative w-full overflow-hidden bg-slate-50 border-b border-slate-200 lg:h-[385px] flex items-center">
+    <section className="page-banner relative w-full overflow-hidden bg-slate-50 border-b border-slate-200 lg:h-[385px] flex items-center">
       {/* Subtle architectural grid background */}
       <div
         aria-hidden="true"

@@ -21,11 +21,16 @@ import {
 import { Button, Card, TestimonialSlider, EnquiryForm } from '../components';
 import { NotchedProjectCard } from '../components/ui/NotchedProjectCard';
 import { DesignerServiceCard } from '../components/ui/DesignerServiceCard';
-import { courseCategories } from '../data/constants';
 import { formatDateShort } from '../utils/helpers';
 import { useCms } from '../context/CmsContext';
 import aboutImg from '../assets/about.webp';
 import learnSectionImg from '../assets/learn_section.png';
+
+function optimizeHeroImage(src) {
+  if (!src || !src.includes('images.unsplash.com')) return src;
+  const separator = src.includes('?') ? '&' : '?';
+  return `${src}${separator}auto=format&fm=webp&q=72`;
+}
 
 const trainingPillars = [
   {
@@ -264,7 +269,7 @@ const careerGrowthPrograms = [
 
 export default function Home() {
   const { courses, batches: cmsBatches, services: itServices, blogs, siteSettings } = useCms();
-  const bannerSlides = siteSettings?.heroSlides || [];
+  const bannerSlides = useMemo(() => siteSettings?.heroSlides || [], [siteSettings]);
   const recentBlogs = blogs.slice(0, 3);
   const campusLabCards = [
     {
@@ -305,10 +310,10 @@ export default function Home() {
     },
   ];
 
-  const [activeCategory, setActiveCategory] = useState('all');
   const [activeSlide, setActiveSlide] = useState(0);
-  const [isBannerPaused, setIsBannerPaused] = useState(false);
   const touchStartX = useRef(null);
+  const [activeProject, setActiveProject] = useState(0);
+  const projectTouchStartX = useRef(null);
   const coursesScrollRef = useRef(null);
 
   useEffect(() => {
@@ -332,12 +337,23 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (isBannerPaused || bannerSlides.length < 2) return undefined;
+    if (bannerSlides.length < 2) return undefined;
     const timer = setInterval(() => {
       setActiveSlide((prev) => (prev + 1) % bannerSlides.length);
     }, 4000);
     return () => clearInterval(timer);
-  }, [isBannerPaused, bannerSlides.length]);
+  }, [bannerSlides.length]);
+
+  useEffect(() => {
+    const slide = bannerSlides[activeSlide];
+    if (!slide) return;
+    [slide.rightBgImage, ...(slide.collage || []).map((image) => image.src)]
+      .filter(Boolean)
+      .forEach((src) => {
+        const image = new Image();
+        image.src = optimizeHeroImage(src);
+      });
+  }, [activeSlide, bannerSlides]);
 
   const goToPrevSlide = () => {
     if (!bannerSlides.length) return;
@@ -371,10 +387,7 @@ export default function Home() {
     el.scrollBy({ left: direction === 'left' ? -step : step, behavior: 'smooth' });
   };
 
-  const filteredCourses = useMemo(
-    () => (activeCategory === 'all' ? courses : courses.filter((c) => c.category === activeCategory)),
-    [activeCategory, courses]
-  );
+  const filteredCourses = courses;
 
   const upcomingBatches = useMemo(
     () => cmsBatches.filter((b) => b.status !== 'Completed').slice(0, 6),
@@ -382,6 +395,41 @@ export default function Home() {
   );
   const featuredTestimonials = useMemo(() => (siteSettings?.testimonials || []).slice(0, 6), [siteSettings]);
   const featuredProjects = useMemo(() => (siteSettings?.projects || []).slice(0, 3), [siteSettings]);
+  useEffect(() => {
+    if (activeProject >= featuredProjects.length) setActiveProject(0);
+  }, [activeProject, featuredProjects.length]);
+
+  useEffect(() => {
+    if (featuredProjects.length <= 1) return undefined;
+    const timer = setInterval(() => {
+      setActiveProject((prev) => (prev + 1) % featuredProjects.length);
+    }, 6000);
+    return () => clearInterval(timer);
+  }, [featuredProjects.length]);
+
+  const goToPreviousProject = () => {
+    if (!featuredProjects.length) return;
+    setActiveProject((prev) => (prev - 1 + featuredProjects.length) % featuredProjects.length);
+  };
+
+  const goToNextProject = () => {
+    if (!featuredProjects.length) return;
+    setActiveProject((prev) => (prev + 1) % featuredProjects.length);
+  };
+
+  const handleProjectTouchStart = (event) => {
+    projectTouchStartX.current = event.touches[0].clientX;
+  };
+
+  const handleProjectTouchEnd = (event) => {
+    if (projectTouchStartX.current === null) return;
+    const delta = projectTouchStartX.current - event.changedTouches[0].clientX;
+    if (Math.abs(delta) > 45) {
+      if (delta > 0) goToNextProject();
+      else goToPreviousProject();
+    }
+    projectTouchStartX.current = null;
+  };
   const homeFAQs = useMemo(
     () =>
       (siteSettings?.faqs || []).slice(0, 8).map((f, idx) => ({
@@ -404,8 +452,6 @@ export default function Home() {
       {/* HERO BANNER - Full-Bleed Swipeable Institute Collage Banner (Fixed Uniform Height) */}
       <section
         className="relative w-full overflow-hidden bg-white select-none"
-        onMouseEnter={() => setIsBannerPaused(true)}
-        onMouseLeave={() => setIsBannerPaused(false)}
         onTouchStart={handleBannerTouchStart}
         onTouchEnd={handleBannerTouchEnd}
       >
@@ -417,17 +463,17 @@ export default function Home() {
           {bannerSlides.map((slide, idx) => (
             <div
               key={slide.id}
-              className="relative w-full shrink-0 overflow-hidden bg-white min-h-[570px] sm:min-h-[590px] lg:h-[605px] flex items-stretch"
+              className="home-hero-slide relative w-full shrink-0 overflow-hidden bg-white min-h-[570px] sm:min-h-[590px] lg:h-[605px] flex items-stretch"
             >
               {/* Left-side faded grayscale watermark unique per slide */}
               <div
                 aria-hidden="true"
-                className="absolute inset-y-0 left-0 w-full lg:w-[60%] bg-cover bg-center grayscale opacity-15 pointer-events-none"
-                style={{ backgroundImage: `url('${slide.watermarkImage}')` }}
+                className="home-hero-watermark absolute inset-y-0 left-0 w-full lg:w-[60%] bg-cover bg-center grayscale opacity-15 pointer-events-none"
+                style={{ backgroundImage: `url('${optimizeHeroImage(slide.watermarkImage)}')` }}
               />
               <div
                 aria-hidden="true"
-                className="absolute inset-y-0 left-0 w-full lg:w-[60%] bg-gradient-to-r from-white/75 via-white/60 to-white/95 pointer-events-none"
+                className="home-hero-overlay absolute inset-y-0 left-0 w-full lg:w-[60%] bg-gradient-to-r from-white/75 via-white/60 to-white/95 pointer-events-none"
               />
 
               {/* Top-left diagonal royal blue geometric wedge */}
@@ -444,6 +490,17 @@ export default function Home() {
                 style={{ clipPath: 'polygon(0 0, 100% 100%, 0 100%)' }}
               />
 
+              {/* On mobile, show the main banner image above the content instead of behind it. */}
+              <div className="home-mobile-banner-image lg:hidden w-full h-44 sm:h-56 overflow-hidden">
+                <img
+                  src={optimizeHeroImage(slide.rightBgImage)}
+                  alt={slide.rightBgAlt}
+                  className="w-full h-full object-cover"
+                  loading={idx === activeSlide ? 'eager' : 'lazy'}
+                  fetchPriority={idx === activeSlide ? 'high' : 'low'}
+                />
+              </div>
+
               {/* Right-side full-color background photo unique per slide */}
               <div className="hidden lg:block absolute inset-y-0 right-0 w-[44%] overflow-hidden">
                 <img
@@ -455,9 +512,9 @@ export default function Home() {
               </div>
 
               {/* Main Content Grid */}
-              <div className="relative z-20 w-full px-5 sm:px-10 lg:px-14 py-12 lg:py-10 grid lg:grid-cols-12 gap-8 items-center">
-                {/* Left Typography Column */}
-                <div className="lg:col-span-6 xl:col-span-6 sm:pl-6 lg:pl-10 motion-reveal-left">
+              <div className="home-hero-content relative z-20 w-full px-5 sm:px-10 lg:px-14 py-12 lg:py-10 grid lg:grid-cols-12 gap-8 items-center">
+                {/* Banner copy */}
+                <div className="home-hero-copy lg:col-span-6 xl:col-span-6 sm:pl-6 lg:pl-10 motion-reveal-left">
                   <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.14em] text-slate-700 mb-3">
                     {slide.eyebrow}
                   </p>
@@ -477,7 +534,25 @@ export default function Home() {
                   <p className="text-sm sm:text-[15px] text-slate-700 leading-relaxed max-w-xl mb-4 line-clamp-3">
                     {slide.subtitle}
                   </p>
+                </div>
 
+                {/* Center-Right Cascading White-Framed Collage Photos */}
+                <div className="home-hero-collage-wrap lg:col-span-6 xl:col-span-6 lg:row-span-2 flex flex-col items-center lg:items-start lg:pl-4 motion-reveal-right">
+                  <div className="home-hero-collage relative w-full max-w-[475px] lg:max-w-[530px] grid grid-cols-1 gap-3 sm:block sm:h-[455px]">
+                    <div className="sm:absolute sm:top-0 sm:left-0 sm:w-[282px] bg-white p-1.5 shadow-xl border border-slate-200/80 transform sm:-rotate-1 z-30">
+                      <img src={optimizeHeroImage(slide.collage[0].src)} alt={slide.collage[0].alt} className="w-full h-38 sm:h-[154px] object-cover" loading={idx === activeSlide ? 'eager' : 'lazy'} />
+                    </div>
+                    <div className="sm:absolute sm:top-[140px] sm:left-[78px] sm:w-[288px] bg-white p-1.5 shadow-xl border border-slate-200/80 transform sm:rotate-1 z-20">
+                      <img src={optimizeHeroImage(slide.collage[1].src)} alt={slide.collage[1].alt} className="w-full h-38 sm:h-[156px] object-cover" loading={idx === activeSlide ? 'eager' : 'lazy'} />
+                    </div>
+                    <div className="sm:absolute sm:bottom-0 sm:left-[160px] sm:w-[282px] bg-white p-1.5 shadow-xl border border-slate-200/80 transform sm:-rotate-1 z-30">
+                      <img src={optimizeHeroImage(slide.collage[2].src)} alt={slide.collage[2].alt} className="w-full h-38 sm:h-[154px] object-cover" loading={idx === activeSlide ? 'eager' : 'lazy'} />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Highlights and actions */}
+                <div className="home-hero-details lg:col-span-6 xl:col-span-6 sm:pl-6 lg:pl-10">
                   <ul className="space-y-2 mb-6 max-w-xl">
                     {slide.highlights.map((point, pIdx) => (
                       <li key={pIdx} className="flex items-start gap-2 text-xs sm:text-[13px] font-medium text-slate-800">
@@ -497,38 +572,6 @@ export default function Home() {
                     <Button variant="outline" size="lg" asChild className="bg-white/95">
                       <Link to={slide.secondaryHref}>{slide.secondaryLabel}</Link>
                     </Button>
-                  </div>
-                </div>
-
-                {/* Center-Right Cascading White-Framed Collage Photos (Unique 3 Photos per Slide) */}
-                <div className="lg:col-span-6 xl:col-span-6 flex flex-col items-center lg:items-start lg:pl-4 motion-reveal-right">
-                  <div className="relative w-full max-w-[475px] lg:max-w-[530px] grid grid-cols-1 gap-3 sm:block sm:h-[455px]">
-                    {/* Top Framed Photo */}
-                    <div className="sm:absolute sm:top-0 sm:left-0 sm:w-[282px] bg-white p-1.5 shadow-xl border border-slate-200/80 transform sm:-rotate-1 z-30">
-                      <img
-                        src={slide.collage[0].src}
-                        alt={slide.collage[0].alt}
-                        className="w-full h-38 sm:h-[154px] object-cover"
-                      />
-                    </div>
-
-                    {/* Middle Framed Photo */}
-                    <div className="sm:absolute sm:top-[140px] sm:left-[78px] sm:w-[288px] bg-white p-1.5 shadow-xl border border-slate-200/80 transform sm:rotate-1 z-20">
-                      <img
-                        src={slide.collage[1].src}
-                        alt={slide.collage[1].alt}
-                        className="w-full h-38 sm:h-[156px] object-cover"
-                      />
-                    </div>
-
-                    {/* Bottom Framed Photo */}
-                    <div className="sm:absolute sm:bottom-0 sm:left-[160px] sm:w-[282px] bg-white p-1.5 shadow-xl border border-slate-200/80 transform sm:-rotate-1 z-30">
-                      <img
-                        src={slide.collage[2].src}
-                        alt={slide.collage[2].alt}
-                        className="w-full h-38 sm:h-[154px] object-cover"
-                      />
-                    </div>
                   </div>
                 </div>
               </div>
@@ -650,7 +693,7 @@ export default function Home() {
       {/* TRAINING PILLARS */}
       <section className="py-12 bg-slate-50 border-b border-slate-200">
         <div className="container-custom">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="home-training-pillars grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
             {trainingPillars.map((item, index) => (
               <div key={index} className="bg-white rounded-xl p-5 border border-slate-200">
                 <div className="w-10 h-10 rounded-lg bg-slate-100 flex items-center justify-center mb-3.5">
@@ -687,35 +730,6 @@ export default function Home() {
                 </Link>
               </Button>
             </div>
-          </div>
-
-          {/* Clean Underline Category Tabs */}
-          <div className="flex items-center gap-6 overflow-x-auto border-b border-slate-200 mb-8 no-scrollbar">
-            <button
-              type="button"
-              onClick={() => setActiveCategory('all')}
-              className={`pb-3 text-sm font-medium whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
-                activeCategory === 'all'
-                  ? 'border-progix-purple text-progix-purple'
-                  : 'border-transparent text-slate-500 hover:text-progix-navy'
-              }`}
-            >
-              All Courses ({courses.length})
-            </button>
-            {courseCategories.map((cat) => (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => setActiveCategory(cat.id)}
-                className={`pb-3 text-sm font-medium whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
-                  activeCategory === cat.id
-                    ? 'border-progix-purple text-progix-purple'
-                    : 'border-transparent text-slate-500 hover:text-progix-navy'
-                }`}
-              >
-                {cat.name} ({courses.filter((c) => c.category === cat.id).length})
-              </button>
-            ))}
           </div>
 
           {/* Single-Line Horizontal Scroller with Notched Cards */}
@@ -796,31 +810,31 @@ export default function Home() {
                 <tbody className="home-stagger-list divide-y divide-slate-200 text-sm">
                   {upcomingBatches.map((batch) => (
                     <tr key={batch.id} className="hover:bg-slate-50/70 transition-colors">
-                      <td className="py-4 px-5">
+                      <td data-label="Course & Batch" className="py-4 px-5">
                         <p className="font-semibold text-progix-navy">{batch.courseTitle}</p>
                         <p className="text-xs text-slate-500 mt-0.5">
                           {batch.batchName} &bull; {batch.duration}
                         </p>
                       </td>
-                      <td className="py-4 px-5 whitespace-nowrap">
+                      <td data-label="Start Date" className="py-4 px-5 whitespace-nowrap">
                         <span className="inline-flex items-center gap-1.5 text-slate-700 font-medium">
                           <Calendar className="w-3.5 h-3.5 text-slate-400" />
                           {formatDateShort(batch.startDate)}
                         </span>
                       </td>
-                      <td className="py-4 px-5">
+                      <td data-label="Timing & Mode" className="py-4 px-5">
                         <p className="text-slate-700 flex items-center gap-1.5">
                           <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                           {batch.timing}
                         </p>
                         <p className="text-xs text-slate-500 mt-0.5">Offline Classroom &bull; {batch.trainer}</p>
                       </td>
-                      <td className="py-4 px-5 whitespace-nowrap">
+                      <td data-label="Seats" className="py-4 px-5 whitespace-nowrap">
                         <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/70">
                           {batch.seatsAvailable}/{batch.seatsTotal} left
                         </span>
                       </td>
-                      <td className="py-4 px-5 text-right whitespace-nowrap">
+                      <td data-label="Action" className="py-4 px-5 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-2">
                           <Button variant="outline" size="sm" asChild>
                             <Link to={`/training/courses/${batch.courseSlug}#enquiry`}>Enquire</Link>
@@ -1055,7 +1069,7 @@ export default function Home() {
             <h2 className="section-title text-progix-navy">Simple 4-Step Training Process</h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="home-training-steps grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {steps.map((step, index) => (
               <div key={index} className="p-5 rounded-xl border border-slate-200 bg-white">
                 <span className="text-xs font-semibold text-progix-purple tracking-wider">{step.step}</span>
@@ -1090,7 +1104,7 @@ export default function Home() {
             </Button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="home-services-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {itServices.map((service) => (
               <DesignerServiceCard key={service.slug} service={service} />
             ))}
@@ -1104,47 +1118,21 @@ export default function Home() {
                 </span>
               </div>
 
-              <div className="p-5 flex-1 flex flex-col justify-between gap-4">
-                <div>
-                  <div className="flex items-center gap-3 mb-3">
+              <div className="p-5 flex-1 flex flex-col justify-center gap-6">
+                <div className="flex items-center gap-3">
                     <div className="w-9 h-9 rounded-lg bg-blue-50 border border-blue-100 text-[#1D4ED8] flex items-center justify-center shrink-0">
                       <Send className="w-4 h-4" />
                     </div>
                     <h3 className="text-base font-semibold text-progix-navy leading-snug">
                       Request a Project Proposal
                     </h3>
-                  </div>
-
-                  <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed mb-3.5">
-                    Need a Website, Android App, Custom Software, or AI Automation? Share your requirement for a clear timeline &amp; quote.
-                  </p>
-
-                  <ul className="space-y-1.5 text-xs text-slate-700">
-                    <li className="flex items-center gap-1.5">
-                      <CheckCircle className="w-3.5 h-3.5 text-[#1D4ED8] shrink-0" />
-                      <span>Response within 24 hours</span>
-                    </li>
-                    <li className="flex items-center gap-1.5">
-                      <CheckCircle className="w-3.5 h-3.5 text-[#1D4ED8] shrink-0" />
-                      <span>Clear scope &amp; transparent pricing</span>
-                    </li>
-                  </ul>
                 </div>
 
-                <div className="space-y-2 pt-2 border-t border-slate-100">
-                  <Button variant="primary" size="sm" fullWidth asChild>
-                    <Link to="/services#project-enquiry">
-                      Send Proposal Request <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
-                  </Button>
-                  <a
-                    href="tel:+918953208952"
-                    className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700 hover:border-blue-300 hover:text-[#1D4ED8] transition-colors"
-                  >
-                    <Phone className="w-3.5 h-3.5 text-[#1D4ED8]" />
-                    Call +91 89532 08952
-                  </a>
-                </div>
+                <Button variant="primary" size="sm" fullWidth asChild>
+                  <Link to="/services#project-enquiry">
+                    Send Proposal Request <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </Button>
               </div>
             </div>
           </div>
@@ -1154,7 +1142,7 @@ export default function Home() {
       {/* STUDENT PROJECTS */}
       <section className="section-padding bg-white border-b border-slate-200">
         <div className="container-custom">
-          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10">
+          <div className="home-projects-heading flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.12em] text-progix-purple mb-2">
                 Student Portfolio
@@ -1168,7 +1156,67 @@ export default function Home() {
             </Button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {featuredProjects.length > 0 && (
+            <div
+              className="home-project-carousel md:hidden"
+              onTouchStart={handleProjectTouchStart}
+              onTouchEnd={handleProjectTouchEnd}
+            >
+              <Card hover className="p-0 overflow-hidden flex flex-col">
+                <div className="aspect-video overflow-hidden bg-slate-100">
+                  <img
+                    src={featuredProjects[activeProject].image}
+                    alt={`${featuredProjects[activeProject].title} project screenshot`}
+                    className="w-full h-full object-cover"
+                    loading={activeProject === 0 ? 'eager' : 'lazy'}
+                  />
+                </div>
+                <div className="p-5 flex-1 flex flex-col">
+                  <span className="text-xs font-medium text-progix-purple mb-1.5">{featuredProjects[activeProject].category}</span>
+                  <h3 className="text-base font-semibold text-progix-navy mb-2">{featuredProjects[activeProject].title}</h3>
+                  <p className="text-sm text-slate-600 mb-4 line-clamp-2">{featuredProjects[activeProject].description}</p>
+                  <div className="flex flex-wrap gap-1.5 mb-4">
+                    {featuredProjects[activeProject].technology.slice(0, 4).map((tech, i) => (
+                      <span key={i} className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-medium">
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                  <Link
+                    to={`/training/projects/${featuredProjects[activeProject].id}`}
+                    className="inline-flex items-center gap-1 text-sm font-medium text-progix-purple hover:underline"
+                  >
+                    View Project <ChevronRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              </Card>
+
+              {featuredProjects.length > 1 && (
+                <div className="flex items-center justify-center gap-4 mt-6 home-project-carousel-controls">
+                  <button type="button" onClick={goToPreviousProject} aria-label="Previous project" className="p-2.5 rounded-xl border border-slate-200 bg-white text-progix-navy shadow-sm">
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+                  <div className="flex items-center gap-2">
+                    {featuredProjects.map((project, index) => (
+                      <button
+                        key={project.id || index}
+                        type="button"
+                        onClick={() => setActiveProject(index)}
+                        aria-label={`Go to project ${index + 1}`}
+                        aria-current={index === activeProject ? 'true' : 'false'}
+                        className={`h-2.5 rounded-full transition-all ${index === activeProject ? 'bg-progix-purple w-8' : 'bg-slate-300 w-2.5'}`}
+                      />
+                    ))}
+                  </div>
+                  <button type="button" onClick={goToNextProject} aria-label="Next project" className="p-2.5 rounded-xl border border-slate-200 bg-white text-progix-navy shadow-sm">
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="home-projects-grid hidden md:grid grid-cols-1 md:grid-cols-3 gap-6">
             {featuredProjects.map((project) => (
               <Card key={project.id} hover className="p-0 overflow-hidden flex flex-col">
                 <div className="aspect-video overflow-hidden bg-slate-100">

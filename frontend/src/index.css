@@ -493,6 +493,682 @@
     }
   }
 
+  /* Home page responsive polish */
+  @media (max-width: 1023px) {
+    .home-page {
+      overflow-x: hidden;
+    }
+
+    .home-hero-slide {
+      height: auto;
+      min-height: 0;
+      flex-direction: column;
+    }
+
+    .home-hero-watermark,
+    .home-hero-overlay {
+      display: none;
+    }
+
+    .home-mobile-banner-image {
+      display: none;
+    }
+
+    .home-hero-content {
+      align-items: start;
+    }
+
+    .home-hero-collage {
+      max-width: min(100%, 520px);
+    }
+  }
+
+  @media (max-width: 639px) {
+    /* Keep student reviews readable and compact on small screens. */
+    .testimonials-grid {
+      gap: 1rem;
+    }
+
+    .testimonial-card {
+      min-height: 0;
+      padding: 1.35rem;
+      border-radius: 0.75rem;
+    }
+
+    .testimonial-card .text-body {
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+
+    .testimonials-controls {
+      gap: 0.75rem;
+      margin-top: 1.75rem;
+    }
+
+    .testimonials-controls > button {
+      width: 2.5rem;
+      height: 2.5rem;
+      padding: 0.55rem;
+      border-radius: 0.75rem;
+    }
+
+    html,
+    body,
+    #root {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    img,
+    video,
+    iframe,
+    svg {
+      max-width: 100%;
+    }
+
+    .page-banner {
+      min-height: 0;
+    }
+
+    .page-banner .container-custom {
+      padding-top: 2.25rem;
+      padding-bottom: 2.25rem;
+    }
+
+    .page-banner h1 {
+      font-size: clamp(1.75rem, 8vw, 2.35rem);
+      line-height: 1.12;
+      overflow-wrap: anywhere;
+    }
+
+    .page-banner .motion-reveal-right > * {
+      max-width: 100%;
+    }
+
+    .page-banner .flex-wrap > a,
+    .page-banner .flex-wrap > button {
+      width: 100%;
+      justify-content: center;
+    }
+
+    .mobile-float-actions {
+      left: 0.75rem;
+      bottom: 0.9rem;
+      gap: 0.5rem;
+    }
+
+    .mobile-float-actions a {
+      width: 2.65rem;
+      height: 2.65rem;
+    }
+
+    pre {
+      max-width: 100%;
+      overflow-x: auto;
+      font-size: 0.75rem;
+    }
+
+    .page-content-motion h1,
+    .page-content-motion h2,
+    .page-content-motion h3 {
+      overflow-wrap: anywhere;
+    }
+
+    .page-content-motion input,
+    .page-content-motion select,
+    .page-content-motion textarea {
+      max-width: 100%;
+    }
+
+    .home-page .section-padding {
+      padding-top: 2.75rem;
+      padding-bottom: 2.75rem;
+    }
+
+    .home-page .container-custom {
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+
+    .home-hero-content {
+      padding: 2.25rem 1.25rem 3.75rem;
+      gap: 1.15rem;
+      align-content: start;
+    }
+
+    .home-hero-content h1,
+    .home-hero-content h2 {
+      font-size: clamp(1.85rem, 8.5vw, 2.35rem);
+      line-height: 1.06;
+      letter-spacing: -0.035em;
+    }
+
+    .home-hero-copy,
+    .home-hero-details,
+    .home-hero-collage-wrap {
+      width: 100%;
+    }
+
+    .home-hero-copy > p:first-child {
+      font-size: 0.65rem;
+      letter-spacing: 0.16em;
+      margin-bottom: 0.75rem;
+    }
+
+    .home-hero-copy > p:last-child {
+      font-size: 0.9rem;
+      line-height: 1.45;
+      margin-top: 0.2rem;
+      margin-bottom: 0;
+    }
+
+    .home-hero-content .flex-wrap > a,
+    .home-hero-content .flex-wrap > button {
+      flex: 1 1 100%;
+      width: 100%;
+      min-height: 2.75rem;
+      font-size: 0.85rem;
+    }
+
+    .home-hero-collage {
+      display: grid;
+      gap: 0.5rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .home-hero-collage-wrap {
+      position: relative;
+      padding: 0.35rem 0 0.5rem;
+    }
+
+    .home-hero-collage-wrap::before {
+      content: '';
+      position: absolute;
+      inset: 22% -1.5rem 8%;
+      background: linear-gradient(155deg, transparent 20%, #bfdbfe 20%, #bfdbfe 35%, #1d4ed8 35%, #1d4ed8 72%, transparent 72%);
+      clip-path: polygon(0 42%, 100% 0, 100% 76%, 0 100%);
+      z-index: 0;
+    }
+
+    .home-hero-collage > div {
+      width: auto;
+      min-width: 0;
+      transform: none;
+    }
+
+    .home-hero-collage img {
+      height: clamp(5.75rem, 26vw, 7rem);
+      min-height: 0;
+    }
+
+    .home-hero-collage > div:nth-child(3) {
+      grid-column: 1 / -1;
+      width: 78%;
+      justify-self: center;
+    }
+
+    .home-hero-details {
+      padding-top: 0.25rem;
+    }
+
+    .home-hero-details ul {
+      margin-bottom: 1.25rem;
+      gap: 0.65rem;
+      min-height: 5.2rem;
+    }
+
+    .home-hero-details li {
+      font-size: 0.78rem;
+      line-height: 1.3;
+    }
+
+    .home-hero-details .flex-wrap {
+      gap: 0.65rem;
+    }
+
+    .home-page .course-carousel-control {
+      width: 2.25rem;
+      height: 2.25rem;
+    }
+
+    .home-course-tabs {
+      direction: rtl;
+      display: flex;
+      flex-wrap: nowrap;
+      max-width: 100%;
+      overflow-x: auto;
+      justify-content: flex-start;
+      gap: 0.85rem;
+      padding-bottom: 0.15rem;
+      margin-bottom: 1.25rem;
+      overscroll-behavior-x: contain;
+      touch-action: pan-x;
+    }
+
+    .home-course-tabs > button {
+      direction: ltr;
+      flex: 0 0 auto;
+      padding-bottom: 0.55rem;
+      font-size: 0.68rem;
+    }
+
+    .home-page .course-carousel-track {
+      display: flex;
+      gap: 1rem;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: 0.25rem;
+    }
+
+    .home-page .course-carousel-track > * {
+      flex: 0 0 88%;
+      width: 88%;
+      min-width: 88%;
+      scroll-snap-align: start;
+    }
+
+    .home-page .course-carousel-control {
+      display: none;
+    }
+
+    .home-page .home-card-stagger {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+
+    .home-page .home-card-stagger > div {
+      min-width: 0;
+      min-height: 5.5rem;
+      padding: 0.55rem 0.25rem;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 0.35rem;
+      text-align: center;
+    }
+
+    .home-page .home-card-stagger > div > div:first-child {
+      width: 2rem;
+      height: 2rem;
+      padding: 0.35rem;
+    }
+
+    .home-page .home-card-stagger > div p:first-child {
+      font-size: 0.42rem;
+      line-height: 1.1;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .home-page .home-card-stagger > div p:last-child {
+      font-size: 0.62rem;
+      line-height: 1.15;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .home-training-pillars {
+      gap: 0.75rem;
+    }
+
+    .home-training-pillars > div {
+      min-width: 0;
+      padding: 0.85rem;
+    }
+
+    .home-training-pillars > div > div:first-child {
+      width: 2rem;
+      height: 2rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .home-training-pillars h3 {
+      font-size: 0.72rem;
+      line-height: 1.25;
+    }
+
+    .home-training-pillars p {
+      font-size: 0.65rem;
+      line-height: 1.4;
+    }
+
+    .home-training-steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    .home-training-steps > div {
+      min-width: 0;
+      min-height: 9.5rem;
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .home-training-steps > div > span {
+      font-size: 0.62rem;
+    }
+
+    .home-training-steps h3 {
+      font-size: 0.76rem;
+      line-height: 1.25;
+      margin-top: 0.6rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .home-training-steps p {
+      font-size: 0.66rem;
+      line-height: 1.4;
+      margin-top: auto;
+    }
+
+    .home-page .home-program-stagger {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .home-page .home-program-stagger > a {
+      min-width: 0;
+    }
+
+    .home-page .home-program-stagger > a > div:nth-child(2) {
+      padding: 0.85rem;
+    }
+
+    .home-page .home-program-stagger > a > div:nth-child(2) > div:first-child {
+      margin-bottom: 0.7rem;
+    }
+
+    .home-page .home-program-stagger > a > div:nth-child(2) > div:first-child > div:first-child {
+      width: 2rem;
+      height: 2rem;
+    }
+
+    .home-page .home-program-stagger > a span {
+      font-size: 0.5rem;
+      letter-spacing: 0.03em;
+    }
+
+    .home-page .home-program-stagger h3 {
+      font-size: 0.78rem;
+      line-height: 1.2;
+    }
+
+    .home-page .home-program-stagger p {
+      font-size: 0.64rem;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .home-page .home-program-stagger > a > div:last-child {
+      min-width: 0;
+      padding: 0.65rem 0.75rem;
+    }
+
+    .home-page .home-program-stagger > a > div:last-child span {
+      font-size: 0.55rem;
+    }
+
+    .home-services-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    .home-services-grid > a,
+    .home-services-grid > div {
+      min-width: 0;
+      min-height: 15rem;
+    }
+
+    .home-services-grid > a > div:first-of-type,
+    .home-services-grid > div > div:first-of-type {
+      padding-left: 0.5rem;
+      padding-right: 0.5rem;
+    }
+
+    .home-services-grid > a > div:last-of-type {
+      padding: 0.8rem;
+    }
+
+    .home-services-grid h3 {
+      font-size: 0.82rem;
+      line-height: 1.2;
+    }
+
+    .home-services-grid p {
+      font-size: 0.62rem;
+      line-height: 1.35;
+    }
+
+    .home-services-grid > a > div:last-of-type > div:last-child {
+      margin-top: 0.7rem;
+      padding-top: 0.6rem;
+    }
+
+    .home-services-grid > a span {
+      font-size: 0.5rem;
+    }
+
+    .home-projects-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+
+    .home-projects-grid > div {
+      min-width: 0;
+    }
+
+    .home-projects-grid > div > div:first-child {
+      aspect-ratio: 1 / 0.82;
+    }
+
+    .home-projects-grid > div > div:last-child {
+      min-width: 0;
+      padding: 0.6rem;
+    }
+
+    .home-projects-grid span {
+      font-size: 0.48rem;
+      line-height: 1.2;
+    }
+
+    .home-projects-grid h3 {
+      font-size: 0.66rem;
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+    }
+
+    .home-projects-grid p {
+      font-size: 0.56rem;
+      line-height: 1.3;
+      -webkit-line-clamp: 3;
+    }
+
+    .home-projects-grid a {
+      font-size: 0.58rem;
+    }
+
+    /* Project cards stay spacious on mobile: one card per row. */
+    .home-projects-grid {
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    .home-projects-grid > div > div:first-child {
+      aspect-ratio: 16 / 9;
+    }
+
+    .home-projects-grid > div > div:last-child {
+      padding: 1.25rem;
+    }
+
+    .home-projects-grid span {
+      font-size: 0.75rem;
+    }
+
+    .home-projects-grid h3 {
+      font-size: 1rem;
+    }
+
+    .home-projects-grid p {
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+
+    .home-projects-grid a {
+      font-size: 0.875rem;
+    }
+
+    .home-project-carousel {
+      width: 100%;
+      touch-action: pan-y;
+    }
+
+    .home-project-carousel > .card,
+    .home-project-carousel > div:first-child {
+      min-height: 0;
+    }
+
+    .home-project-carousel-controls {
+      gap: 0.75rem;
+      margin-top: 1.75rem;
+    }
+
+    .home-project-carousel-controls > button {
+      width: 2.5rem;
+      height: 2.5rem;
+      padding: 0.55rem;
+      border-radius: 0.75rem;
+    }
+
+    .home-page .why-learn-photo > div > div:last-child {
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .home-page .why-learn-photo > div > div:last-child span:last-child {
+      margin-left: auto;
+    }
+
+    .home-page #batches .overflow-x-auto {
+      overflow: visible;
+    }
+
+    .home-page #batches table,
+    .home-page #batches tbody,
+    .home-page #batches tr,
+    .home-page #batches td {
+      display: block;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .home-page #batches thead {
+      display: none;
+    }
+
+    .home-page #batches tr {
+      padding: 0.9rem 1rem;
+    }
+
+    .home-page #batches td {
+      display: grid;
+      grid-template-columns: 6rem minmax(0, 1fr);
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.45rem 0;
+      text-align: left;
+      white-space: normal;
+    }
+
+    .home-page #batches td::before {
+      content: attr(data-label);
+      min-width: 0;
+      text-align: left;
+      color: #64748b;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .home-page #batches td > * {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .home-page #batches td:nth-child(2) > span,
+    .home-page #batches td:nth-child(3) > p {
+      justify-self: start;
+    }
+
+    .home-page #batches td:nth-child(4) > span {
+      justify-self: start;
+    }
+
+    .home-page #batches td:first-child {
+      padding-top: 0;
+    }
+
+    .home-page #batches td:last-child {
+      padding-bottom: 0;
+      text-align: left;
+    }
+
+    .home-page #batches td:last-child::before {
+      padding-top: 0.55rem;
+    }
+
+    .home-page #batches td:last-child > div {
+      display: flex;
+      flex-wrap: wrap;
+      min-width: 0;
+      justify-content: flex-start;
+      gap: 0.4rem;
+    }
+
+    .home-page #batches table {
+      min-width: 0;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .home-page .container-custom {
+      padding-left: 0.75rem;
+      padding-right: 0.75rem;
+    }
+
+    .home-page .course-carousel-control {
+      display: none;
+    }
+
+    .home-page .relative.px-12 {
+      padding-left: 0;
+      padding-right: 0;
+    }
+
+    .home-page .home-hero-content {
+      padding-left: 0.75rem;
+      padding-right: 0.75rem;
+    }
+  }
+
+  @media (min-width: 420px) and (max-width: 639px) {
+    .home-page .home-card-stagger {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.01ms !important;

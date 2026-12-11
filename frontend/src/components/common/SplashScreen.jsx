@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import progicodeLogo from '../../assets/progicode-logo.png';
+import { useCms } from '../../context/CmsContext';
 
 const SPLASH_SEEN_KEY = 'progicode_splash_seen';
 
 export default function SplashScreen() {
   const { pathname } = useLocation();
+  const { siteSettings } = useCms();
   const isAdminRoute = pathname.startsWith('/admin');
   const hasSeenSplash = typeof window !== 'undefined' && sessionStorage.getItem(SPLASH_SEEN_KEY) === '1';
+  const hasCriticalCmsData = (siteSettings?.heroSlides?.length || 0) > 0;
 
   const [visible, setVisible] = useState(!isAdminRoute && !hasSeenSplash);
   const [exiting, setExiting] = useState(false);
@@ -21,7 +24,9 @@ export default function SplashScreen() {
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-    const holdDuration = prefersReducedMotion ? 500 : 1850;
+    // Let the first visit use the splash as a short critical-data preload screen.
+    // The fallback timeout prevents a slow API from blocking the website.
+    const holdDuration = prefersReducedMotion ? 350 : hasCriticalCmsData ? 950 : 2200;
     const exitDuration = prefersReducedMotion ? 200 : 550;
 
     document.body.style.overflow = 'hidden';
@@ -41,7 +46,7 @@ export default function SplashScreen() {
       clearTimeout(unmountTimer);
       document.body.style.overflow = '';
     };
-  }, [isAdminRoute]);
+  }, [hasCriticalCmsData, isAdminRoute]);
 
   if (isAdminRoute || !visible) return null;
 

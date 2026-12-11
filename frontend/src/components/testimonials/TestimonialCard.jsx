@@ -5,7 +5,7 @@ export default function TestimonialCard({ testimonial }) {
   const { name, course, batch, rating, text, outcome, company } = testimonial;
 
   return (
-    <Card hover className="p-6 h-full flex flex-col">
+    <Card hover className="p-6 h-full flex flex-col testimonial-card">
       <div className="flex items-center gap-3.5 mb-4">
         <div
           aria-hidden="true"

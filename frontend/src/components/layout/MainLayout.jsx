@@ -81,7 +81,7 @@ export default function MainLayout() {
         <Footer />
 
         {/* Floating Left Call & WhatsApp Buttons */}
-        <div className="fixed left-4 bottom-6 z-40 flex flex-col gap-3">
+        <div className="mobile-float-actions fixed left-4 bottom-6 z-40 flex flex-col gap-3">
           <a
             href="tel:+918953208952"
             aria-label="Call ProgiCode"

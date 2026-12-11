@@ -41,15 +41,15 @@ export default function TestimonialSlider({ testimonials, autoPlay = true, inter
   const visibleTestimonials = testimonials.slice(startIndex, startIndex + cardsPerView);
 
   return (
-    <div className="relative">
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div className="relative testimonials-slider">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 testimonials-grid">
         {visibleTestimonials.map((testimonial, index) => (
           <TestimonialCard key={testimonial.id || startIndex + index} testimonial={testimonial} />
         ))}
       </div>
 
       {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-4 mt-10">
+        <div className="flex items-center justify-center gap-4 mt-10 testimonials-controls">
           <button
             type="button"
             onClick={prev}
