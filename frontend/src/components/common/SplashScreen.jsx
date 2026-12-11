@@ -1,16 +1,15 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import progicodeLogo from '../../assets/progicode-logo.png';
-import { useCms } from '../../context/CmsContext';
 
 const SPLASH_SEEN_KEY = 'progicode_splash_seen';
 
 export default function SplashScreen() {
   const { pathname } = useLocation();
-  const { siteSettings } = useCms();
   const isAdminRoute = pathname.startsWith('/admin');
   const hasSeenSplash = typeof window !== 'undefined' && sessionStorage.getItem(SPLASH_SEEN_KEY) === '1';
-  const hasCriticalCmsData = (siteSettings?.heroSlides?.length || 0) > 0;
+  // Hero content is bundled with the frontend, so it is ready immediately.
+  const hasCriticalCmsData = true;
 
   const [visible, setVisible] = useState(!isAdminRoute && !hasSeenSplash);
   const [exiting, setExiting] = useState(false);
@@ -24,9 +23,11 @@ export default function SplashScreen() {
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-    // Let the first visit use the splash as a short critical-data preload screen.
-    // The fallback timeout prevents a slow API from blocking the website.
-    const holdDuration = prefersReducedMotion ? 350 : hasCriticalCmsData ? 950 : 2200;
+    // Keep the splash visible until all hero content arrives. The maximum wait is
+    // only a safety net for an unavailable API, so the site can still open.
+    const holdDuration = hasCriticalCmsData
+      ? (prefersReducedMotion ? 350 : 950)
+      : 8000;
     const exitDuration = prefersReducedMotion ? 200 : 550;
 
     document.body.style.overflow = 'hidden';

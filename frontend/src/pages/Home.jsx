@@ -32,6 +32,83 @@ function optimizeHeroImage(src) {
   return `${src}${separator}auto=format&fm=webp&q=72`;
 }
 
+// The hero is intentionally static so the first viewport never waits for CMS/API data.
+// Other homepage sections continue to use the database-backed CMS.
+const HARDCODED_HERO_SLIDES = [
+  {
+    id: 'it-services',
+    eyebrow: 'PROGICODE • GOMTI NAGAR, LUCKNOW',
+    line1: 'ENGINEERING SCALABLE',
+    line2: 'IT SOLUTIONS IN LUCKNOW',
+    subtitle: 'Custom Websites, Native Android Apps, Billing/CRM/HRMS/ERP Software, SEO, Digital Marketing, UI/UX & Python AI Automations delivered by our in-house engineering team.',
+    highlights: [
+      'Websites, Android Apps & Custom Enterprise Software (CRM, ERP, Billing)',
+      'AI Automations with FastAPI, Python, Streamlit, LangChain & LangGraph',
+      'Dedicated Lucknow Engineering Team with 100% Source-Code Ownership',
+    ],
+    ctaLabel: 'Explore IT Services',
+    ctaHref: '/services',
+    secondaryLabel: 'Request a Quote',
+    secondaryHref: '/services#project-enquiry',
+    watermarkImage: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=1200&h=800&fit=crop',
+    rightBgImage: 'https://images.unsplash.com/photo-1551434678-e076c223a692?w=1100&h=800&fit=crop',
+    rightBgAlt: 'Software engineering team at ProgiCode, Lucknow',
+    collage: [
+      { src: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600&h=400&fit=crop', alt: 'Full-stack web development' },
+      { src: 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=600&h=400&fit=crop', alt: 'Native Android mobile app development' },
+      { src: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=600&h=400&fit=crop', alt: 'Python AI automations' },
+    ],
+  },
+  {
+    id: 'in-office-training',
+    eyebrow: 'PAID IN-OFFICE TRAINING • FOR FRESHERS',
+    line1: 'LEARN INSIDE AN ACTIVE',
+    line2: 'SOFTWARE COMPANY',
+    subtitle: 'Fee-based practical offline training conducted directly inside our Lucknow IT office — guided by working engineers, with in-house job opportunities at PROGIX after completion.',
+    highlights: [
+      '100% Practical Offline Labs Inside Our Gomti Nagar, Lucknow Office',
+      'In-House Job Opportunity at PROGIX TECHNOLOGIES LLP After Completion',
+      'Free Demo Class Available Strictly on an Offline Basis Before Enrolling',
+    ],
+    ctaLabel: 'Explore Courses',
+    ctaHref: '/training/courses',
+    secondaryLabel: 'Book Free Offline Demo',
+    secondaryHref: '/training/book-demo',
+    watermarkImage: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1200&h=800&fit=crop',
+    rightBgImage: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1100&h=800&fit=crop',
+    rightBgAlt: 'Offline classroom training at ProgiCode, Lucknow',
+    collage: [
+      { src: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=600&h=400&fit=crop', alt: 'Classroom training session' },
+      { src: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=600&h=400&fit=crop', alt: 'Students collaborating on live projects' },
+      { src: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?w=600&h=400&fit=crop', alt: 'Mentor guiding students' },
+    ],
+  },
+  {
+    id: 'apprenticeship',
+    eyebrow: 'ADMISSIONS OPEN 2026–2027 • IN-OFFICE TRACKS',
+    line1: '3 & 6 MONTHS PRACTICAL',
+    line2: 'TRAINING PROGRAM',
+    subtitle: 'Master production coding, Git workflows, and live client-grade projects in our structured 3-month and 6-month tracks — and qualify for direct in-house roles at PROGIX.',
+    highlights: [
+      '3 Months Track: Core Stack Mastery + 1 End-to-End Live Project',
+      '6 Months Track: Full-Stack / App / AI Track + 2–3 Production Projects',
+      'Verified Certificate + In-House Job Opportunity at PROGIX After Completion',
+    ],
+    ctaLabel: 'Explore Training Tracks',
+    ctaHref: '/training',
+    secondaryLabel: 'View Batch Schedule',
+    secondaryHref: '/training/courses#batches',
+    watermarkImage: 'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?w=1200&h=800&fit=crop',
+    rightBgImage: 'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?w=1100&h=800&fit=crop',
+    rightBgAlt: 'Trainees working with senior developers in Lucknow',
+    collage: [
+      { src: 'https://images.unsplash.com/photo-1552664730-d307ca884978?w=600&h=400&fit=crop', alt: 'Project architecture review' },
+      { src: 'https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?w=600&h=400&fit=crop', alt: 'Hands-on coding lab' },
+      { src: 'https://images.unsplash.com/photo-1553877522-43269d4ea984?w=600&h=400&fit=crop', alt: 'Live software standup' },
+    ],
+  },
+];
+
 const trainingPillars = [
   {
     icon: Terminal,
@@ -269,7 +346,7 @@ const careerGrowthPrograms = [
 
 export default function Home() {
   const { courses, batches: cmsBatches, services: itServices, blogs, siteSettings } = useCms();
-  const bannerSlides = useMemo(() => siteSettings?.heroSlides || [], [siteSettings]);
+  const bannerSlides = HARDCODED_HERO_SLIDES;
   const recentBlogs = blogs.slice(0, 3);
   const campusLabCards = [
     {
