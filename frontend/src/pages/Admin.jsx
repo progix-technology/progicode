@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -50,6 +50,8 @@ export default function Admin() {
   const { refreshCmsData } = useCms();
 
   const [authed, setAuthed] = useState(false);
+  const [authChecking, setAuthChecking] = useState(true);
+  const authRequestRef = useRef(0);
   const [adminUser, setAdminUser] = useState({ email: 'progixtechnology@gmail.com', role: 'super_admin' });
 
   const [email, setEmail] = useState('');
@@ -124,16 +126,27 @@ export default function Admin() {
   }, [authed, loadAll]);
 
   useEffect(() => {
+    const requestId = ++authRequestRef.current;
     apiService.getCurrentAdmin()
       .then((res) => {
+        if (requestId !== authRequestRef.current) return;
         setAdminUser(res.admin);
         setAuthed(true);
       })
-      .catch(() => setAuthed(false));
+      .catch(() => {
+        if (requestId === authRequestRef.current) setAuthed(false);
+      })
+      .finally(() => {
+        if (requestId === authRequestRef.current) setAuthChecking(false);
+      });
   }, []);
 
   const onLogin = async (e) => {
     e.preventDefault();
+    // Invalidate the initial /auth/me request so a late 401 cannot undo a
+    // successful login and send the user back to the login screen.
+    authRequestRef.current += 1;
+    setAuthChecking(false);
     setAuthErr('');
     setBusy(true);
     try {
@@ -430,6 +443,10 @@ export default function Admin() {
     Object.assign(document.createElement('a'), { href: url, download: 'progix-leads.csv' }).click();
     URL.revokeObjectURL(url);
   };
+
+  if (authChecking) {
+    return <div className="min-h-screen bg-[#071A30] flex items-center justify-center text-sm text-white">Checking admin session…</div>;
+  }
 
   if (!authed) {
     return (
