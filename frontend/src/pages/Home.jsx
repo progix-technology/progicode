@@ -592,7 +592,11 @@ export default function Home() {
               {/* Main Content Grid */}
               <div className="home-hero-content relative z-20 w-full px-5 sm:px-10 lg:px-14 py-12 lg:py-10 grid lg:grid-cols-12 gap-8 items-center">
                 {/* Banner copy */}
-                <div className="home-hero-copy lg:col-span-6 xl:col-span-6 sm:pl-6 lg:pl-10 motion-reveal-left">
+                <div
+                  className="home-hero-copy lg:col-span-6 xl:col-span-6 sm:pl-6 lg:pl-10 motion-reveal-left"
+                  key={`${slide.id}-copy-${idx === activeSlide}`}
+                  style={idx === activeSlide ? { opacity: 1, transform: 'none', animation: 'none' } : undefined}
+                >
                   <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.14em] text-slate-700 mb-3">
                     {slide.eyebrow}
                   </p>
@@ -630,7 +634,11 @@ export default function Home() {
                 </div>
 
                 {/* Highlights and actions */}
-                <div className="home-hero-details lg:col-span-6 xl:col-span-6 sm:pl-6 lg:pl-10">
+                <div
+                  className="home-hero-details lg:col-span-6 xl:col-span-6 sm:pl-6 lg:pl-10"
+                  key={`${slide.id}-details-${idx === activeSlide}`}
+                  style={idx === activeSlide ? { opacity: 1, transform: 'none', animation: 'none' } : undefined}
+                >
                   <ul className="space-y-2 mb-6 max-w-xl">
                     {slide.highlights.map((point, pIdx) => (
                       <li key={pIdx} className="flex items-start gap-2 text-xs sm:text-[13px] font-medium text-slate-800">

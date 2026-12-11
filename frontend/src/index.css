@@ -260,6 +260,7 @@
   .home-hero-slide[data-active="true"] .home-hero-details {
     opacity: 1;
     transform: none;
+    animation: none !important;
   }
 
   .motion-stagger > * {
