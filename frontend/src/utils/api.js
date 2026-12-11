@@ -1,6 +1,9 @@
 import { compressAdminImage, formatFileSize } from './imageCompressor';
 
-const BASE = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/$/, '');
+// Production uses Vercel's same-origin /api rewrite so HttpOnly admin cookies
+// remain first-party. Local development can continue using the configured API.
+const configuredBase = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const BASE = (import.meta.env.PROD ? '/api' : configuredBase).replace(/\/$/, '');
 export const ADMIN_TOKEN_KEY = 'progix_admin_session';
 
 async function request(path, options = {}) {
