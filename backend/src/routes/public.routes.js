@@ -32,6 +32,25 @@ const formLimiter = rateLimit({
 router.get('/site-settings', getSiteSettings);
 router.get('/seo', getSeoForRoute);
 
+let menu;
+let freshUntil = 0;
+let pendingMenu;
+router.get('/catalog-menu', async (_req, res) => {
+  if (Date.now() >= freshUntil) {
+    const fields = 'title slug category duration shortDescription -_id';
+    const read = Model => Model.find({ isActive: true }).sort({ order: 1, createdAt: -1 }).select(fields).lean();
+    pendingMenu ??= Promise.all([read(Course), read(Program)])
+      .then(([courses, programs]) => {
+        menu = { courses, programs };
+        freshUntil = Date.now() + 30000;
+      })
+      .finally(() => { pendingMenu = undefined; });
+    await pendingMenu;
+  }
+  res.set('Cache-Control', 'public, max-age=30, s-maxage=60, stale-while-revalidate=120')
+    .json({ success: true, data: menu });
+});
+
 router.get('/courses', courseCtrl.listPublic);
 router.get('/courses/:slugOrId', courseCtrl.getOnePublic);
 

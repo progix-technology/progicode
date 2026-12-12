@@ -17,8 +17,36 @@ import {
 import { Button } from '../common';
 import progicodeLogo from '../../assets/progicode-logo.png';
 import { useCms } from '../../context/CmsContext';
+import { apiService } from '../../utils/api';
 
 const DEVICON_BASE = 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons';
+const menuCacheKey = 'progicode-public-menu-v1';
+function validMenu(data) {
+  return [data?.courses, data?.programs].every(list => Array.isArray(list) && list.every(
+    item => typeof item?.title === 'string' && typeof item.slug === 'string' &&
+      /^[a-z0-9-]+$/.test(item.slug) && [item.duration, item.shortDescription].every(v => v == null || typeof v === 'string')
+  ));
+}
+
+function readMenu() {
+  try {
+    const cached = JSON.parse(localStorage.getItem(menuCacheKey));
+    if (cached?.expires > Date.now() && validMenu(cached.data)) return cached.data;
+  } catch { /* Storage may be unavailable. */ }
+  return null;
+}
+
+let pendingMenu;
+function fetchMenu() {
+  pendingMenu ??= apiService.getCatalogMenu().then(({ data }) => {
+    if (!validMenu(data)) throw new Error('Invalid catalog menu');
+    try {
+      localStorage.setItem(menuCacheKey, JSON.stringify({ data, expires: Date.now() + 3600000 }));
+    } catch { /* The in-memory menu still works. */ }
+    return data;
+  }).finally(() => { pendingMenu = undefined; });
+  return pendingMenu;
+}
 
 const courseLogoMap = {
   'launchpad-campus-to-career': `${DEVICON_BASE}/vscode/vscode-original.svg`,
@@ -131,7 +159,19 @@ const navItems = [
 ];
 
 export default function Header() {
-  const { courses, programs: trainingPrograms, catalogStatus, refreshCmsData } = useCms();
+  const { courses: fullCourses, programs: fullPrograms, catalogStatus } = useCms();
+  const [menu, setMenu] = useState(readMenu);
+  const [menuAttempt, setMenuAttempt] = useState(0);
+  const [menuLoading, setMenuLoading] = useState(true);
+  useEffect(() => {
+    let active = true;
+    fetchMenu().then(data => { if (active) setMenu(data); })
+      .catch(() => {})
+      .finally(() => { if (active) setMenuLoading(false); });
+    return () => { active = false; };
+  }, [menuAttempt]);
+  const courses = catalogStatus.course === 'ready' ? fullCourses : menu?.courses ?? fullCourses;
+  const trainingPrograms = catalogStatus.program === 'ready' ? fullPrograms : menu?.programs ?? fullPrograms;
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(null);
@@ -189,10 +229,23 @@ export default function Header() {
       }));
   }, [activeCategoryObj, courses, trainingPrograms]);
 
-  const status = catalogStatus[activeCategoryObj.type];
+  const status = menu ? 'ready' : menuLoading ? 'loading' : catalogStatus[activeCategoryObj.type];
   const emptyCatalog = <div role="status" className="py-2 text-sm text-slate-600">
-    {status === 'loading' ? 'Loading catalog…' : status === 'error' ? (
-      <>Catalog unavailable. <button type="button" className="underline" onClick={refreshCmsData}>Try again</button></>
+    {status === 'loading' ? <>
+      <span className="sr-only">Loading {activeCategoryObj.label} listings…</span>
+      <div aria-hidden="true" className="space-y-2">
+        {[1, 2, 3].map(row => (
+          <div key={row} className="catalog-shimmer relative overflow-hidden flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+            <div className="h-9 w-9 shrink-0 rounded-lg bg-slate-200" />
+            <div className="flex-1 space-y-2">
+              <div className="h-3 w-1/2 rounded bg-slate-200" />
+              <div className="h-2 w-4/5 rounded bg-slate-200" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </> : status === 'error' ? (
+      <>Catalog unavailable. <button type="button" className="underline" onClick={() => { setMenuLoading(true); setMenuAttempt(n => n + 1); }}>Try again</button></>
     ) : 'No active listings in this category.'}
   </div>;
 

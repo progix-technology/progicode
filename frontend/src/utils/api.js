@@ -15,7 +15,7 @@ async function request(path, options = {}) {
     ...options,
     credentials: admin ? 'include' : 'omit',
     headers: {
-      ...(isForm ? {} : { 'Content-Type': 'application/json' }),
+      ...(options.body && !isForm ? { 'Content-Type': 'application/json' } : {}),
       ...(login ? { 'X-Admin-Login': '1' } : {}),
       ...(admin && !login && options.method && options.method !== 'GET' ? { 'X-CSRF-Token': csrfToken } : {}),
       ...(options.headers || {}),
@@ -66,6 +66,7 @@ export const apiService = {
   },
 
   getCourses: () => request('/courses'),
+  getCatalogMenu: () => request('/catalog-menu'),
   getBatches: () => request('/batches'),
   getPrograms: () => request('/programs'),
   getServices: () => request('/services'),

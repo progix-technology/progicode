@@ -40,8 +40,10 @@ const isProgicodeVercelOrigin = (origin) =>
   /^https:\/\/progicode(?:-[a-z0-9-]+-progix-technologys-projects)?\.vercel\.app$/i.test(origin);
 
 app.use(['/api/admin', '/api/auth'], adminBrowserPolicy);
-app.use(
-  cors({
+// These published catalog reads contain no account or session data.
+const publicCatalogPaths = new Set(['/api/catalog-menu', '/api/courses', '/api/programs']);
+const publicCatalogCors = cors({ origin: '*' });
+const credentialedCors = cors({
     origin: (origin, cb) => {
       if (!origin) return cb(null, true);
       const normalized = origin.replace(/\/$/, '');
@@ -49,8 +51,11 @@ app.use(
       return cb(new Error(`CORS blocked for origin: ${origin}`));
     },
     credentials: true,
-  })
-);
+  });
+app.use((req, res, next) => {
+  const policy = req.method === 'GET' && publicCatalogPaths.has(req.path) ? publicCatalogCors : credentialedCors;
+  return policy(req, res, next);
+});
 
 app.use(
   '/api',
