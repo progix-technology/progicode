@@ -1,5 +1,8 @@
 import fs from 'fs/promises';
 import path from 'path';
+import { randomUUID } from 'node:crypto';
+import ResumeUpload from '../models/ResumeUpload.js';
+import { packPdf } from '../utils/resumeStorage.js';
 import {
   getCloudinary,
   getCloudinaryFolder,
@@ -33,7 +36,10 @@ function uploadBufferToCloudinary(buffer, options) {
   });
 }
 
-export async function handleFileUpload(req, res, next) {
+export const handleFileUpload = (req, res, next) => saveUpload(req, res, next, false);
+export const handleResumeUpload = (req, res, next) => saveUpload(req, res, next, true);
+
+async function saveUpload(req, res, next, isResume) {
   try {
     if (!req.file || !req.file.buffer) {
       return res.status(400).json({ success: false, message: 'No file uploaded' });
@@ -44,16 +50,20 @@ export async function handleFileUpload(req, res, next) {
     }
 
     const isPdf = req.file.mimetype === 'application/pdf';
-    const isResume = req.path.endsWith('/upload-resume');
     const safeBase = sanitizeBaseName(req.file.originalname);
-    const uniqueId = `${Date.now()}-${safeBase}`;
+    const uniqueId = isResume ? randomUUID() : `${Date.now()}-${safeBase}`;
+    const resumeRecord = { _id: uniqueId, resourceType: isPdf ? 'raw' : 'image', expiresAt: new Date(Date.now() + 86400000) };
     const singleFolder = getCloudinaryFolder();
 
     // Compress every uploaded image through dedicated sharp WebP compressor
     let finalBuffer = req.file.buffer;
     let compression = null;
 
-    if (!isPdf) {
+    if (isPdf && isResume) {
+      const packed = await packPdf(finalBuffer);
+      finalBuffer = packed.bytes;
+      resumeRecord.encoding = packed.encoding;
+    } else if (!isPdf) {
       const compressed = await compressImageBuffer(req.file.buffer, {
         maxWidth: 1600,
         maxHeight: 1600,
@@ -84,7 +94,6 @@ export async function handleFileUpload(req, res, next) {
         });
       }
 
-      const cloudinary = getCloudinary();
       const uploaded = await uploadBufferToCloudinary(finalBuffer, {
         folder: singleFolder,
         public_id: uniqueId,
@@ -94,14 +103,15 @@ export async function handleFileUpload(req, res, next) {
         overwrite: false,
       });
 
-      const secureUrl = isResume
-        ? cloudinary.url(uploaded.public_id, { resource_type: isPdf ? 'raw' : 'image', type: 'authenticated', sign_url: true, secure: true })
-        : uploaded.secure_url;
+      if (isResume) {
+        await ResumeUpload.create({ ...resumeRecord, publicId: uploaded.public_id });
+        return res.status(201).json({ success: true, resumeId: uniqueId });
+      }
       return res.json({
         success: true,
         storage: 'cloudinary',
         folder: singleFolder,
-        url: secureUrl,
+        url: uploaded.secure_url,
         publicId: uploaded.public_id,
         compression: compression || {
           originalSize: formatBytes(req.file.size),
@@ -111,7 +121,10 @@ export async function handleFileUpload(req, res, next) {
       });
     }
 
-    // Local fallback (also stores the compressed WebP image)
+    if (isResume) {
+      await ResumeUpload.create({ ...resumeRecord, localBytes: finalBuffer });
+      return res.status(201).json({ success: true, resumeId: uniqueId });
+    }
     const filename = isPdf ? `${uniqueId}.pdf` : `${uniqueId}.webp`;
     await fs.writeFile(path.join(uploadDir, filename), finalBuffer);
     const baseUrl = `${req.protocol}://${req.get('host')}`;

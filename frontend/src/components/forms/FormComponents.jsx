@@ -80,7 +80,7 @@ const formConfigs = {
       message: '',
     },
     submitFn: apiService.applyInternship,
-    successMessage: 'Apprenticeship application submitted! Our team will review and contact you.',
+    successMessage: 'Application submitted successfully! One of our executives will call or message you shortly.',
     fields: [
       { name: 'fullName', label: 'Full Name', type: 'text', placeholder: 'Enter your full name', required: true },
       { name: 'email', label: 'Email Address', type: 'email', placeholder: 'Enter your email', required: true },
@@ -89,7 +89,7 @@ const formConfigs = {
       { name: 'qualification', label: 'Current Qualification', type: 'select', options: QUALIFICATIONS, required: true },
       { name: 'technology', label: 'Preferred Technology', type: 'select', options: COURSE_OPTIONS, required: true },
       { name: 'duration', label: 'Apprenticeship Duration', type: 'select', options: APPRENTICESHIP_DURATIONS, required: true },
-      { name: 'resume', label: 'Resume (Optional)', type: 'file', accept: '.pdf,.doc,.docx', required: false },
+      { name: 'resume', label: 'Resume (PDF or image, optional)', type: 'file', accept: '.pdf,.jpg,.jpeg,.png,.webp,.avif', required: false },
       { name: 'message', label: 'Why this Apprenticeship?', type: 'textarea', placeholder: 'Tell us about your interest and goals...', required: false },
     ],
   },

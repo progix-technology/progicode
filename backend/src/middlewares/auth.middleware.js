@@ -1,5 +1,7 @@
 import jwt from 'jsonwebtoken';
+import mongoose from 'mongoose';
 import AdminUser from '../models/AdminUser.js';
+import { Session } from '../models/AdminSecurity.js';
 
 function getCookie(req, name) {
     const cookies = req.headers.cookie || '';
@@ -16,7 +18,13 @@ export async function protectAdmin(req, res, next) {
             return res.status(401).json({ success: false, message: 'Unauthorized: Token missing' });
         }
 
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const decoded = jwt.verify(token, process.env.JWT_SECRET, {
+            issuer: 'progicode-api', audience: 'progicode-admin', algorithms: ['HS256'],
+        });
+        if (!decoded.sid || !await Session.exists({ _id: decoded.sid, adminId: decoded.id, expiresAt: mongoose.trusted({ $gt: new Date() }) })) {
+            return res.status(401).json({ success: false, message: 'Session expired or revoked' });
+        }
+        req.sessionId = decoded.sid;
 
         const admin = await AdminUser.findById(decoded.id).select('+tokenVersion');
         if (!admin || !admin.isActive || (admin.tokenVersion || 0) !== (decoded.tokenVersion || 0)) {
@@ -24,6 +32,7 @@ export async function protectAdmin(req, res, next) {
         }
 
         req.admin = admin;
+        req.adminSession = token;
         next();
     } catch {
         return res.status(401).json({ success: false, message: 'Unauthorized: Invalid or expired token' });

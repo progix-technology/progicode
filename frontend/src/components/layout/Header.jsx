@@ -131,7 +131,7 @@ const navItems = [
 ];
 
 export default function Header() {
-  const { courses, programs: trainingPrograms } = useCms();
+  const { courses, programs: trainingPrograms, catalogStatus, refreshCmsData } = useCms();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(null);
@@ -169,7 +169,7 @@ export default function Header() {
 
   const activeCategoryItems = useMemo(() => {
     if (activeCategoryObj.type === 'program') {
-      return trainingPrograms.slice(0, 5).map((p) => ({
+      return trainingPrograms.map((p) => ({
         title: p.title,
         description: p.shortDescription,
         duration: p.duration,
@@ -188,6 +188,13 @@ export default function Header() {
         logo: courseLogoMap[c.slug] || activeCategoryObj.iconSrc,
       }));
   }, [activeCategoryObj, courses, trainingPrograms]);
+
+  const status = catalogStatus[activeCategoryObj.type];
+  const emptyCatalog = <div role="status" className="py-2 text-sm text-slate-600">
+    {status === 'loading' ? 'Loading catalog…' : status === 'error' ? (
+      <>Catalog unavailable. <button type="button" className="underline" onClick={refreshCmsData}>Try again</button></>
+    ) : 'No active listings in this category.'}
+  </div>;
 
   return (
     <header className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 border-b border-slate-200/80 ${isScrolled ? 'bg-white/95 backdrop-blur-md shadow-nav' : 'bg-white'}`}>
@@ -389,9 +396,10 @@ export default function Header() {
                               </div>
 
                               <div className="space-y-2.5 max-h-[310px] overflow-y-auto pr-1">
-                                {activeCategoryItems.map((courseItem, cIdx) => (
+                                {!activeCategoryItems.length && emptyCatalog}
+                                {activeCategoryItems.map((courseItem) => (
                                   <Link
-                                    key={cIdx}
+                                    key={courseItem.href}
                                     to={courseItem.href}
                                     onClick={() => setOpenDropdown(null)}
                                     className="group/item flex items-start gap-3.5 p-3 rounded-xl border border-slate-200/90 bg-slate-50/50 hover:bg-blue-50/50 hover:border-blue-200 transition-all"
@@ -516,6 +524,15 @@ export default function Header() {
                     </button>
                     {openDropdown === index && (
                       <div className="bg-white py-2 space-y-1 px-4">
+                        <label className="block text-sm font-medium">
+                          Course category
+                          <select value={activeMegaCat} onChange={e => setActiveMegaCat(e.target.value)} className="block w-full p-2 border rounded mt-1">
+                            {megaMenuCategories.map(category => <option key={category.id} value={category.id}>{category.label}</option>)}
+                          </select>
+                        </label>
+                        {activeCategoryItems.length ? activeCategoryItems.map(entry => (
+                          <Link key={entry.href} to={entry.href} onClick={() => setMobileMenuOpen(false)} className="block py-2 text-sm text-blue-700">{entry.title}</Link>
+                        )) : emptyCatalog}
                         {item.dropdown.map((subItem, subIndex) => (
                           <Link
                             key={subIndex}

@@ -5,14 +5,19 @@ import { compressAdminImage, formatFileSize } from './imageCompressor';
 const configuredBase = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const BASE = (import.meta.env.PROD ? '/api' : configuredBase).replace(/\/$/, '');
 export const ADMIN_TOKEN_KEY = 'progix_admin_session';
+let csrfToken = '';
 
 async function request(path, options = {}) {
   const isForm = options.body instanceof FormData;
+  const admin = path.startsWith('/admin/') || path.startsWith('/auth/');
+  const login = path === '/auth/login';
   const res = await fetch(`${BASE}${path.startsWith('/') ? path : `/${path}`}`, {
     ...options,
-    credentials: 'include',
+    credentials: admin ? 'include' : 'omit',
     headers: {
       ...(isForm ? {} : { 'Content-Type': 'application/json' }),
+      ...(login ? { 'X-Admin-Login': '1' } : {}),
+      ...(admin && !login && options.method && options.method !== 'GET' ? { 'X-CSRF-Token': csrfToken } : {}),
       ...(options.headers || {}),
     },
     body:
@@ -27,6 +32,8 @@ async function request(path, options = {}) {
     err.status = res.status;
     throw err;
   }
+  if (login || path === '/auth/me') csrfToken = data.csrfToken || '';
+  if (path === '/auth/logout' || data.requiresLogin) csrfToken = '';
   return data;
 }
 
@@ -46,6 +53,9 @@ export const apiService = {
   },
 
   getCurrentAdmin: () => request('/auth/me'),
+  verifyCode: (challenge, code) => request('/auth/login', { method: 'POST', body: { challenge, code } }),
+  sessions: () => request('/auth/sessions'),
+  revokeSession: id => request('/auth/sessions/' + id, { method: 'DELETE' }),
   logoutAdmin: () => request('/auth/logout', { method: 'POST' }),
 
   changeAdminPassword: (body) => {
@@ -68,21 +78,24 @@ export const apiService = {
   submitContact: (body) => request('/contact', { method: 'POST', body }),
 
   applyInternship: async (data) => {
-    let resumeUrl = '';
-    const file = data?.resume?.[0];
+    let resumeId;
+    const { resume, ...application } = data;
+    const file = resume?.[0];
     if (file instanceof File) {
       const fd = new FormData();
       fd.append('file', file);
       const uploaded = await request('/upload-resume', { method: 'POST', body: fd });
-      resumeUrl = uploaded?.url || '';
+      resumeId = uploaded?.resumeId;
+      if (!resumeId) throw new Error('Resume upload failed');
     }
     return request('/internship-applications', {
       method: 'POST',
-      body: { ...data, resume: file?.name || null, resumeUrl },
+      body: { ...application, resumeId },
     });
   },
 
   getAdminLeads: () => adminReq('/leads?page=1&limit=100'),
+  adminResumeHref: id => `${BASE}/admin/leads/${encodeURIComponent(id)}/resume`,
   updateAdminLead: (id, body) => adminReq(`/leads/${id}`, { method: 'PUT', body }),
   deleteAdminLead: (id) => adminReq(`/leads/${id}`, { method: 'DELETE' }),
   testLeadEmail: () => adminReq('/test-email', { method: 'POST' }),

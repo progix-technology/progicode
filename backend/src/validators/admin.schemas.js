@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { canonical, httpsUrl, robotsPolicy, jsonLd } from './seo.js';
 
 const text = (max = 10000) => z.string().max(max);
 const list = z.array(z.unknown());
@@ -6,10 +7,10 @@ const seo = z.object({
   metaTitle: text(120).optional(),
   metaDescription: text(320).optional(),
   keywords: z.array(z.string().max(80)).optional(),
-  canonicalUrl: z.string().url().or(z.literal('')).optional(),
-  ogImage: z.string().url().or(z.literal('')).optional(),
-  robots: text(80).optional(),
-  schemaJsonLd: text(20000).optional(),
+  canonicalUrl: canonical.optional(),
+  ogImage: httpsUrl.optional(),
+  robots: robotsPolicy.optional(),
+  schemaJsonLd: jsonLd.optional(),
 });
 
 const common = {
@@ -55,7 +56,7 @@ export const blogSchema = z.object({
 export const siteSettingsSchema = z.object({
   companyInfo: z.record(z.string(), z.unknown()).optional(), heroSlides: list.optional(), marqueeUpdates: list.optional(),
   trainingCards: list.optional(), projects: list.optional(), testimonials: list.optional(), gallery: list.optional(),
-  faqs: list.optional(), blogs: list.optional(), socialLinks: z.record(z.string(), z.string().max(500)).optional(),
+  faqs: list.optional(), blogs: list.optional(), socialLinks: z.record(z.string(), httpsUrl).optional(),
 }).strict();
 
 export const leadUpdateSchema = z.object({

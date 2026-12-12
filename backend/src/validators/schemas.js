@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { canonical, httpsUrl, robotsPolicy, jsonLd, pagePath } from './seo.js';
 
 export const loginSchema = z.object({
     email: z.string().email('Valid email required'),
@@ -25,8 +26,9 @@ export const publicLeadSchema = z
         duration: z.string().optional(),
         subject: z.string().optional(),
         message: z.string().max(2000).optional(),
-        resume: z.string().nullable().optional(),
-        resumeUrl: z.string().optional(),
+        resume: z.never().optional(),
+        resumeUrl: z.never().optional(),
+        resumeId: z.string().uuid().optional(),
     })
     .refine((d) => Boolean(d.name || d.fullName), {
         message: 'Name is required',
@@ -38,15 +40,15 @@ export const publicLeadSchema = z
     });
 
 export const seoPageSchema = z.object({
-    routePath: z.string().startsWith('/', 'Route path must start with /'),
+    routePath: z.string().max(2048).regex(pagePath, 'Expected a local page path'),
     pageName: z.string().min(2),
     metaTitle: z.string().min(5).max(120),
     metaDescription: z.string().min(10).max(320),
     keywords: z.array(z.string()).optional().default([]),
-    canonicalUrl: z.string().optional().default(''),
-    ogImage: z.string().optional().default(''),
-    robots: z.string().optional().default('index, follow'),
+    canonicalUrl: canonical.optional().default(''),
+    ogImage: httpsUrl.optional().default(''),
+    robots: robotsPolicy.optional().default('index, follow'),
     priority: z.number().min(0.1).max(1.0).optional().default(0.8),
     changefreq: z.enum(['daily', 'weekly', 'monthly']).optional().default('weekly'),
-    schemaJsonLd: z.string().optional().default(''),
+    schemaJsonLd: jsonLd.optional().default(''),
 });

@@ -40,6 +40,21 @@ function createTransporter() {
   });
 }
 
+export async function sendAdminMail(to, subject, text) {
+  if (!isSmtpConfigured()) throw new Error('Admin email delivery unavailable');
+  await createTransporter().sendMail({ from: process.env.SMTP_USER, to, subject, text });
+}
+
+export async function sendApplicationReceipt(email) {
+  if (!isSmtpConfigured()) throw new Error('SMTP unavailable');
+  await createTransporter().sendMail({
+    from: `"ProgiCode Training" <${process.env.SMTP_USER.trim()}>`,
+    to: email,
+    subject: 'Your ProgiCode training application was submitted successfully',
+    text: 'Thank you for applying to ProgiCode. Your training application has been submitted successfully. One of our executives will call or message you shortly.',
+  });
+}
+
 export async function sendLeadNotificationEmail(lead) {
   refreshEnv();
   if (!isSmtpConfigured()) {
@@ -83,8 +98,8 @@ export async function sendLeadNotificationEmail(lead) {
     )
     .join('');
 
-  const resumeHtml = lead.resumeUrl
-    ? `<p style="margin:14px 0 0;"><a href="${escapeHtml(lead.resumeUrl)}" style="color:#1d4ed8;font-weight:600;font-size:13px;">View Uploaded Resume &rarr;</a></p>`
+  const resumeHtml = lead.resumeId
+    ? '<p>A resume is available in the admin dashboard.</p>'
     : '';
 
   const html = `

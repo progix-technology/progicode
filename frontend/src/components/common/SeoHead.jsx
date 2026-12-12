@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { apiService } from '../../utils/api';
 import { useCms } from '../../context/CmsContext';
+import { httpsUrl } from '../../utils/httpsUrl';
 
 function setMeta(attr, key, content) {
   if (!content) return;
@@ -19,6 +20,10 @@ export default function SeoHead() {
   const { courses, services, programs, blogs } = useCms();
 
   useEffect(() => {
+    document.getElementById('progix-jsonld')?.remove();
+    document.getElementById('progix-canonical')?.remove();
+    document.querySelector('meta[property="og:image"]')?.remove();
+    setMeta('name', 'robots', 'index, follow');
     if (pathname.startsWith('/admin')) {
       document.title = 'Admin CMS | ProgiCode';
       setMeta('name', 'robots', 'noindex, nofollow');
@@ -39,6 +44,7 @@ export default function SeoHead() {
               metaDescription: item.seo?.metaDescription || item.shortDescription,
               keywords: item.seo?.keywords || item.skills || [],
               ogImage: item.seo?.ogImage || item[imgKey],
+              canonicalUrl: item.seo?.canonicalUrl,
               robots: item.seo?.robots || 'index, follow',
               schemaJsonLd: item.seo?.schemaJsonLd || '',
             }
@@ -68,7 +74,12 @@ export default function SeoHead() {
       }
       if (seo.keywords?.length) setMeta('name', 'keywords', seo.keywords.join(', '));
       setMeta('name', 'robots', seo.robots || 'index, follow');
-      if (seo.ogImage) setMeta('property', 'og:image', seo.ogImage);
+      const image = httpsUrl(seo.ogImage);
+      if (image) setMeta('property', 'og:image', image);
+      const href = httpsUrl(seo.canonicalUrl);
+      if (href) document.head.appendChild(Object.assign(document.createElement('link'), {
+        id: 'progix-canonical', rel: 'canonical', href,
+      }));
 
       const existing = document.getElementById('progix-jsonld');
       if (seo.schemaJsonLd) {

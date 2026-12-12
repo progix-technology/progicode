@@ -20,6 +20,7 @@ import {
 } from '../controllers/cms.controller.js';
 import {
   listLeadsAdmin,
+  downloadLeadResume,
   exportLeadsAdmin,
   updateLeadAdmin,
   deleteLeadAdmin,
@@ -46,6 +47,7 @@ router.get('/stats', getDashboardStats);
 
 router.get('/leads', listLeadsAdmin);
 router.get('/leads/export', exportLeadsAdmin);
+router.get('/leads/:id/resume', downloadLeadResume);
 router.put('/leads/:id', validateBody(leadUpdateSchema), updateLeadAdmin);
 router.delete('/leads/:id', restrictTo('super_admin'), deleteLeadAdmin);
 

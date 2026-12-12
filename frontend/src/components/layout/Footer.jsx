@@ -60,13 +60,15 @@ const verifiedOrganizations = [
   { src: updescoOrgLogo, alt: 'UPDESCO Verified', imgClass: 'h-8 sm:h-9' },
 ];
 
+import { httpsUrl } from '../../utils/httpsUrl';
+
 export default function Footer() {
   const currentYear = new Date().getFullYear();
   const { siteSettings } = useCms();
   const savedSocial = siteSettings?.socialLinks;
   const activeSocialLinks = savedSocial && Object.keys(savedSocial).length > 0
     ? defaultSocialLinks
-        .map((s) => ({ ...s, href: (savedSocial[s.key] || '').trim() }))
+        .map((s) => ({ ...s, href: httpsUrl(savedSocial[s.key]) }))
         .filter((s) => Boolean(s.href))
     : defaultSocialLinks;
 

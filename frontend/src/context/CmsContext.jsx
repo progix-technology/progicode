@@ -56,6 +56,7 @@ export function CmsProvider({ children }) {
   const [courses, setCourses] = useState([]);
   const [batches, setBatches] = useState([]);
   const [programs, setPrograms] = useState([]);
+  const [catalogStatus, setCatalogStatus] = useState({ course: 'loading', program: 'loading' });
   const [services, setServices] = useState([]);
   const [blogs, setBlogs] = useState([]);
   const [siteSettings, setSiteSettings] = useState(cached?.siteSettings || EMPTY_SETTINGS);
@@ -75,19 +76,24 @@ export function CmsProvider({ children }) {
       })
       .catch((err) => console.warn('CMS site settings unreachable:', err.message));
 
+    async function loadCatalog(kind, fetchList, setList) {
+      setCatalogStatus(previous => ({ ...previous, [kind]: 'loading' }));
+      try {
+        const response = await fetchList();
+        if (!Array.isArray(response.data)) throw new Error('Invalid catalog response');
+        setList(response.data);
+        setCatalogStatus(previous => ({ ...previous, [kind]: 'ready' }));
+      } catch {
+        setCatalogStatus(previous => ({ ...previous, [kind]: 'error' }));
+      }
+    }
     const contentPromise = Promise.allSettled([
-      apiService.getCourses(),
-      apiService.getBatches(),
-      apiService.getPrograms(),
-      apiService.getServices(),
-      apiService.getBlogs(),
-    ]).then(([c, b, p, s, bl]) => {
-      if (c.status === 'fulfilled') setCourses(c.value?.data || []);
-      if (b.status === 'fulfilled') setBatches(b.value?.data || []);
-      if (p.status === 'fulfilled') setPrograms(p.value?.data || []);
-      if (s.status === 'fulfilled') setServices(s.value?.data || []);
-      if (bl.status === 'fulfilled') setBlogs(bl.value?.data || []);
-    });
+      loadCatalog('course', apiService.getCourses, setCourses),
+      loadCatalog('program', apiService.getPrograms, setPrograms),
+      apiService.getBatches().then(r => setBatches(r.data || [])),
+      apiService.getServices().then(r => setServices(r.data || [])),
+      apiService.getBlogs().then(r => setBlogs(r.data || [])),
+    ]);
 
     await settingsPromise;
     setLoading(false);
@@ -100,7 +106,7 @@ export function CmsProvider({ children }) {
 
   return (
     <CmsContext.Provider
-      value={{ courses, batches, programs, services, blogs, siteSettings, loading, refreshCmsData }}
+      value={{ courses, batches, programs, services, blogs, siteSettings, loading, refreshCmsData, catalogStatus }}
     >
       {children}
     </CmsContext.Provider>

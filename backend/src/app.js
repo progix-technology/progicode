@@ -13,6 +13,7 @@ import seoRoutes from './routes/seo.routes.js';
 import { errorHandler } from './middlewares/error.middleware.js';
 import { getRateLimitStore } from './middlewares/rate-limit-store.js';
 import { isDatabaseReady } from './config/db.js';
+import { adminBrowserPolicy } from './middlewares/admin-csrf.js';
 
 const app = express();
 
@@ -38,6 +39,7 @@ const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:5173')
 const isProgicodeVercelOrigin = (origin) =>
   /^https:\/\/progicode(?:-[a-z0-9-]+-progix-technologys-projects)?\.vercel\.app$/i.test(origin);
 
+app.use(['/api/admin', '/api/auth'], adminBrowserPolicy);
 app.use(
   cors({
     origin: (origin, cb) => {
@@ -88,6 +90,9 @@ app.get('/api/health', (_req, res) => {
   });
 });
 
+app.use('/api', (_req, res, next) => isDatabaseReady()
+  ? next()
+  : res.status(503).set('Retry-After', '5').json({ success: false, message: 'Database temporarily unavailable' }));
 app.use('/api/auth', authRoutes);
 app.use('/api', publicRoutes);
 app.use('/api/admin', adminRoutes);

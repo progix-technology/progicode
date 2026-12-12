@@ -24,7 +24,7 @@ import { DesignerServiceCard } from '../components/ui/DesignerServiceCard';
 import { formatDateShort } from '../utils/helpers';
 import { useCms } from '../context/CmsContext';
 import aboutImg from '../assets/about.webp';
-import learnSectionImg from '../assets/learn_section.png';
+import learn480 from '../assets/learn-section-480.webp';
 
 function optimizeHeroImage(src) {
   if (!src || !src.includes('images.unsplash.com')) return src;
@@ -1096,7 +1096,9 @@ export default function Home() {
             <div className="lg:col-span-6 why-learn-photo">
               <div className="rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-md">
                 <img
-                  src={learnSectionImg}
+                  src={learn480}
+                  width={480}
+                  height={270}
                   alt="ProgiCode Training & Development workstation in Lucknow"
                   loading="lazy"
                   decoding="async"

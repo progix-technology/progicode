@@ -6,6 +6,13 @@ import Blog from '../models/Blog.js';
 import SeoPage from '../models/SeoPage.js';
 import Lead from '../models/Lead.js';
 import SiteSetting from '../models/SiteSetting.js';
+import { safeSeo } from '../validators/seo.js';
+
+function publicItem(document) {
+  const item = document.toObject();
+  if (item.seo) item.seo = safeSeo(item.seo);
+  return item;
+}
 
 export function createCrudController(Model, lookupField = 'slug') {
   return {
@@ -15,7 +22,7 @@ export function createCrudController(Model, lookupField = 'slug') {
         if (req.query.category) filter.category = req.query.category;
         if (req.query.courseSlug) filter.courseSlug = req.query.courseSlug;
         const items = await Model.find(filter).sort({ order: 1, createdAt: -1 });
-        res.json({ success: true, data: items });
+        res.json({ success: true, data: items.map(publicItem) });
       } catch (err) {
         next(err);
       }
@@ -30,7 +37,7 @@ export function createCrudController(Model, lookupField = 'slug') {
             : { _id: param, isActive: true };
         const item = await Model.findOne(query);
         if (!item) return res.status(404).json({ success: false, message: 'Not found' });
-        res.json({ success: true, data: item });
+        res.json({ success: true, data: publicItem(item) });
       } catch (err) {
         next(err);
       }

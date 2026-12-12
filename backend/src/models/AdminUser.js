@@ -10,6 +10,11 @@ const adminUserSchema = new mongoose.Schema(
         isActive: { type: Boolean, default: true },
         tokenVersion: { type: Number, default: 0, select: false },
         lastLoginAt: { type: Date },
+        failures: { type: Number, default: 0, select: false },
+        lockedUntil: { type: Date, select: false },
+        challenge: { type: String, select: false },
+        otpHash: { type: String, select: false },
+        otpExpiry: { type: Date, select: false },
     },
     { timestamps: true }
 );

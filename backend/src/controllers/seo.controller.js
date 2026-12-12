@@ -3,12 +3,13 @@ import Course from '../models/Course.js';
 import Service from '../models/Service.js';
 import Program from '../models/Program.js';
 import Blog from '../models/Blog.js';
+import { safeSeo, pagePath } from '../validators/seo.js';
 
 export async function getSeoForRoute(req, res, next) {
   try {
     const routePath = req.query.path || '/';
     const seo = await SeoPage.findOne({ routePath });
-    res.json({ success: true, data: seo || null });
+    res.json({ success: true, data: safeSeo(seo) });
   } catch (err) {
     next(err);
   }
@@ -69,6 +70,7 @@ export async function renderSitemapXml(_req, res, next) {
     const urls = [];
 
     staticPages.forEach((p) => {
+      if (!pagePath.test(p.routePath)) return;
       urls.push({
         loc: `${siteUrl}${p.routePath}`,
         lastmod: p.updatedAt.toISOString(),
@@ -118,7 +120,7 @@ export async function renderSitemapXml(_req, res, next) {
 ${urls
   .map(
     (u) => `  <url>
-    <loc>${u.loc}</loc>
+    <loc>${u.loc.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</loc>
     <lastmod>${u.lastmod}</lastmod>
     <changefreq>${u.changefreq}</changefreq>
     <priority>${u.priority}</priority>

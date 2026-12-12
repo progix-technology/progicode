@@ -7,7 +7,7 @@ import Service from '../models/Service.js';
 import Blog from '../models/Blog.js';
 import { createCrudController, getSiteSettings } from '../controllers/cms.controller.js';
 import { submitLeadByType } from '../controllers/lead.controller.js';
-import { handleFileUpload } from '../controllers/upload.controller.js';
+import { handleResumeUpload } from '../controllers/upload.controller.js';
 import { upload } from '../middlewares/upload.middleware.js';
 import { validateBody } from '../middlewares/validate.middleware.js';
 import { publicLeadSchema } from '../validators/schemas.js';
@@ -52,11 +52,11 @@ router.post('/demo-bookings', formLimiter, validateBody(publicLeadSchema), submi
 router.post(
   '/internship-applications',
   formLimiter,
-  validateBody(publicLeadSchema),
+  validateBody(publicLeadSchema.refine(data => Boolean(data.email), { path: ['email'], message: 'Email is required for application confirmation' })),
   submitLeadByType('apprenticeship')
 );
 router.post('/contact', formLimiter, validateBody(publicLeadSchema), submitLeadByType('contact'));
 
-router.post('/upload-resume', formLimiter, upload.single('file'), handleFileUpload);
+router.post('/upload-resume', formLimiter, upload.single('file'), handleResumeUpload);
 
 export default router;

@@ -22,7 +22,8 @@ const leadSchema = new mongoose.Schema(
     duration: { type: String, default: '' },
     subject: { type: String, default: '' },
     message: { type: String, default: '' },
-    resumeUrl: { type: String, default: '' },
+    resumeUrl: { type: String, select: false }, // Historical, unverified links.
+    resumeId: { type: String, unique: true, sparse: true },
     status: {
       type: String,
       enum: ['New', 'Contacted', 'Demo Scheduled', 'Enrolled', 'Closed'],

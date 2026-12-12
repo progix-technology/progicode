@@ -58,6 +58,12 @@ export default function Admin() {
   const [password, setPassword] = useState('');
   const [showPwd, setShowPwd] = useState(false);
   const [authErr, setAuthErr] = useState('');
+  const [challenge, setChallenge] = useState('');
+  const [code, setCode] = useState('');
+  const [security, setSecurity] = useState(null);
+  const showSecurity = async () => {
+    try { setSecurity(await apiService.sessions()); } catch (err) { notify(err.message); }
+  };
 
   const [tab, setTab] = useState('overview');
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -150,8 +156,16 @@ export default function Admin() {
     setAuthErr('');
     setBusy(true);
     try {
-      const res = await apiService.loginAdmin(email.trim(), password);
+      const res = challenge ? await apiService.verifyCode(challenge, code) : await apiService.loginAdmin(email.trim(), password);
+      if (res.challenge) {
+        setChallenge(res.challenge);
+        setPassword('');
+        return;
+      }
       if (res?.success) {
+        setChallenge('');
+        setCode('');
+        setSecurity(null);
         setAdminUser(res.admin);
         setAuthed(true);
       }
@@ -461,6 +475,12 @@ export default function Admin() {
           </div>
 
           <form onSubmit={onLogin} className="p-7 space-y-4">
+            {challenge && <div>
+              <label>Email verification code (valid for 5 minutes)
+                <input className="w-full rounded border p-2" autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required value={code} onChange={e => setCode(e.target.value)} />
+              </label>
+              <button type="button" onClick={() => { setChallenge(''); setCode(''); setAuthErr(''); }}>Start sign-in again</button>
+            </div>}
             {authErr && (
               <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
                 {authErr}
@@ -472,6 +492,7 @@ export default function Admin() {
                 <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="email"
+                  disabled={Boolean(challenge)}
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -485,6 +506,7 @@ export default function Admin() {
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
+                  disabled={Boolean(challenge)}
                   type={showPwd ? 'text' : 'password'}
                   required
                   value={password}
@@ -747,7 +769,7 @@ export default function Admin() {
     });
 
   return (
-    <div className="min-h-screen bg-slate-100 flex">
+    <div className="h-dvh overflow-hidden bg-slate-100 flex">
       {toast && (
         <div className="fixed bottom-5 right-5 z-[100] bg-[#071A30] text-white text-xs font-medium px-4 py-3 rounded-xl shadow-xl flex items-center gap-2">
           <CheckCircle className="w-4 h-4 text-emerald-400" />
@@ -760,11 +782,11 @@ export default function Admin() {
       )}
 
       <aside
-        className={`fixed lg:static inset-y-0 left-0 z-50 w-64 bg-[#071A30] text-white flex flex-col justify-between transition-transform duration-300 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+        className={`fixed inset-y-0 left-0 z-50 w-64 h-dvh overflow-hidden bg-[#071A30] text-white flex flex-col justify-between transition-transform duration-300 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
           }`}
       >
-        <div>
-          <div className="relative bg-white border-b border-r border-slate-200 px-4 h-16 flex items-center justify-center">
+        <div className="min-h-0 flex flex-col">
+          <div className="relative shrink-0 bg-white border-b border-r border-slate-200 px-4 h-16 flex items-center justify-center">
             <img
               src={progicodeLogo}
               alt="ProgiCode"
@@ -774,7 +796,7 @@ export default function Admin() {
               <X className="w-5 h-5" />
             </button>
           </div>
-          <nav className="p-3 space-y-1">
+          <nav className="min-h-0 overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden p-3 space-y-1">
             {tabs.map((t) => (
               <button
                 key={t.id}
@@ -800,7 +822,7 @@ export default function Admin() {
           </nav>
         </div>
 
-        <div className="p-4 border-t border-white/10 space-y-2">
+        <div className="shrink-0 p-4 border-t border-white/10 space-y-2">
           <Link
             to="/"
             target="_blank"
@@ -825,7 +847,19 @@ export default function Admin() {
         </div>
       </aside>
 
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="lg:ml-64 flex-1 min-w-0 overflow-y-auto">
+        {security && <section className="bg-white p-5 border-b space-y-3">
+          <button className="float-right" onClick={() => setSecurity(null)}>Close</button>
+          <h2 className="font-semibold">Active sessions</h2>
+          {security.sessions.map(s => <div key={s._id} className="break-words text-sm">
+            {s.ip} · {s.agent} · {new Date(s.createdAt).toLocaleString()} {' '}
+            {s._id === security.current ? '(current session)' : <button className="text-red-700" onClick={async () => {
+              try { await apiService.revokeSession(s._id); await showSecurity(); } catch (err) { notify(err.message); }
+            }}>Revoke</button>}
+          </div>)}
+          <h2 className="font-semibold">Recent sign-ins and attempts</h2>
+          {security.events.map(event => <p key={event._id} className="text-sm">{new Date(event.createdAt).toLocaleString()} · {event.ip} · {event.event}</p>)}
+        </section>}
         <header className="bg-white border-b border-slate-200 px-4 sm:px-7 h-16 flex items-center justify-between sticky top-0 z-30">
           <div className="flex items-center gap-3">
             <button onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 rounded-lg border border-slate-200">
@@ -841,6 +875,7 @@ export default function Admin() {
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <button type="button" onClick={showSecurity} className="text-xs font-semibold">Sessions</button>
             <button
               type="button"
               onClick={openPasswordModal}
@@ -860,7 +895,7 @@ export default function Admin() {
           </div>
         </header>
 
-        <main className="p-4 sm:p-7 flex-1 overflow-y-auto space-y-6">
+        <main className="p-4 sm:p-7 space-y-6">
           {tab === 'overview' && (
             <div className="space-y-6">
               <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
@@ -1024,10 +1059,11 @@ export default function Admin() {
                           </td>
                           <td className="px-4 py-3 max-w-xs">
                             <p className="truncate text-slate-600">{l.message || '—'}</p>
-                            {l.resumeUrl && (
-                              <a href={l.resumeUrl} target="_blank" rel="noopener noreferrer" className="text-[#1D4ED8] font-semibold hover:underline">
-                                View Resume
-                              </a>
+                            {l.resumeId && (
+                              <div className="flex flex-wrap gap-x-3 text-[#1D4ED8] font-semibold">
+                                <a href={apiService.adminResumeHref(l._id) + '?preview=1'} target="_blank" rel="noopener noreferrer" className="hover:underline">Preview Resume</a>
+                                <a href={apiService.adminResumeHref(l._id)} className="hover:underline">Download</a>
+                              </div>
                             )}
                           </td>
                           <td className="px-4 py-3 font-semibold">{l.status}</td>
